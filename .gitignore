@@ -1,3 +1,4 @@
 *.mp4
 _work/
 __pycache__/
+*.zip
