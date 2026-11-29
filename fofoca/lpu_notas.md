@@ -55,3 +55,30 @@ O gerador mostra um card "COLOQUE A MÍDIA" para cada arquivo que faltar, então
 Um post anônimo no Reddit, protestos violentos, 9 presos e uma pergunta que ninguém respondeu ainda: a denúncia era verdadeira? 🇮🇳
 Fontes: ThePrint, Republic World, Free Press Journal, Hindustan Times.
 #india #reddit #noticias #internet #fakenews #universidade
+
+## Arquivos de mídia que o roteiro usa (`assets/fofoca/lpu/`)
+
+O git não guarda imagens. Para renderizar de novo:
+
+1. Rode `python3 fofoca/make_cards_lpu.py` para gerar os cards de texto.
+2. Rode `python3 fofoca/make_sfx.py` para gerar os efeitos sonoros.
+3. Coloque os memes com estes nomes:
+
+| Arquivo | Meme |
+|---|---|
+| `meme_gato_explosao.jpg` | gato na frente da explosão |
+| `meme_emoji_sombrio.jpg` | emoji amarelo no escuro |
+| `meme_to_ligado.jpg` | "TÔ LIGADO" |
+| `logo_lpu.jpg` | logo da Lovely Professional University |
+| `meme_galinha.jpg` | galinha no tênis com dinheiro |
+| `logo_reddit.jpg` | logo do Reddit |
+| `meme_livro_grito.jpg` | cara gritando com o livro |
+| `meme_tijolo.jpg` | senhor segurando o tijolo |
+| `meme_abelha.jpg` | abelha com cara de mal |
+| `meme_velho_olhando.jpg` | senhor olhando pra cima |
+| `meme_choro.jpg` | dois homens chorando, P&B |
+| `meme_cara_amassada.jpg` | cara amassada |
+| `meme_mentalista.jpg` | "é o mentalista ñ tem jeito" (o script de cards recorta) |
+| `meme_bob.jpg` | Bob Esponja de capuz |
+| `meme_minion.jpg` | minion no escuro |
+| `meme_mulher.jpg` | mulher com a mão no rosto |
