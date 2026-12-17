@@ -46,3 +46,26 @@ Edit `clash_short/edit.json` to change cuts (`src`, `dur`), framing (`mode` squa
 ```bash
 python3 clash_short/make_short.py gus_short/edit.json --source path/to/find_gus.mp4   # -> output/find_gus_short.mp4
 ```
+
+---
+
+# Shorts automáticos (`auto_short.py`)
+
+Transforma qualquer vídeo horizontal num Short vertical sem editar nada: detecta as cenas, escolhe os momentos com mais movimento e som, põe o melhor no começo como gancho, enquadra cada trecho onde está a ação e renderiza com legendas, zoom, flash, sons e barra de progresso.
+
+**Instalar uma vez:** Python 3, `pip install -r requirements.txt` e o [ffmpeg](https://ffmpeg.org/download.html) no PATH.
+
+**Usar:**
+- Coloque os vídeos na pasta `entrada/` e dê dois cliques em `GERAR_SHORTS.bat` (ou rode `python auto_short.py`). Os Shorts saem em `prontos/`; vídeos já feitos são pulados.
+- Ou arraste um vídeo em cima de `GERAR_SHORTS.bat`.
+
+**Opções** (linha de comando):
+
+```bash
+python auto_short.py video.mp4 --titulo "O COELHO *SE VINGOU*" --gancho "ESPERA O *FINAL*..." \
+    --legendas "OLHA ISSO|NINGUÉM ESPERAVA" --final "COMENTA *AQUI*" --musica minha_musica.mp3 --duracao 30
+```
+
+`*palavra*` fica amarela, `|` quebra a linha. Sem `--titulo`, o título vem do nome do arquivo. `--idioma en` troca as legendas padrão para inglês.
+
+**Ajustar à mão:** cada Short gera `prontos/<nome>_edit.json`. Edite os trechos ou legendas e renderize de novo com `python clash_short/make_short.py prontos/<nome>_edit.json`.

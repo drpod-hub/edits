@@ -205,14 +205,32 @@ def run(cmd):
         sys.exit("ffmpeg failed:\n" + " ".join(cmd) + "\n" + r.stderr[-3000:])
 
 
-def build_audio(src, plan, total, tmp):
-    parts, labels = [], []
-    for i, (clip, start_out, n, fps) in enumerate(plan):
-        a, b = clip["src"], clip["src"] + n / fps
-        parts.append(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,aresample=48000,"
-                     f"afade=t=in:d=0.03,afade=t=out:st={n / fps - 0.04:.4f}:d=0.04[a{i}]")
-        labels.append(f"[a{i}]")
-    graph = ";".join(parts) + f";{''.join(labels)}concat=n={len(labels)}:v=0:a=1[src]"
+def has_audio(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+                        "stream=index", "-of", "csv=p=0", path], capture_output=True, text=True)
+    return bool(r.stdout.strip())
+
+
+def build_audio(src, plan, total, tmp, music=None, music_start=0.0, source_volume=1.0):
+    """Source audio for each clip (or silence), optional music bed, cut SFX, -14 LUFS."""
+    inputs = ["-i", src]
+    if has_audio(src):
+        parts, labels = [], []
+        for i, (clip, start_out, n, fps) in enumerate(plan):
+            a, b = clip["src"], clip["src"] + n / fps
+            parts.append(f"[0:a]atrim={a:.4f}:{b:.4f},asetpts=PTS-STARTPTS,aresample=48000,"
+                         f"aformat=channel_layouts=stereo,"
+                         f"afade=t=in:d=0.03,afade=t=out:st={n / fps - 0.04:.4f}:d=0.04[a{i}]")
+            labels.append(f"[a{i}]")
+        graph = (";".join(parts) + f";{''.join(labels)}concat=n={len(labels)}:v=0:a=1,"
+                 f"volume={source_volume}[src]")
+    else:
+        graph = f"anullsrc=r=48000:cl=stereo,atrim=0:{total:.4f}[src]"
+    if music:
+        inputs += ["-ss", f"{music_start:.3f}", "-i", music]
+        graph += (f";[1:a]aresample=48000,aformat=channel_layouts=stereo,atrim=0:{total:.4f},"
+                  f"afade=t=out:st={max(total - 0.6, 0):.4f}:d=0.6,volume=0.8[mus]"
+                  f";[src][mus]amix=inputs=2:normalize=0:duration=first[mixed]")
 
     # synthesized hits: boom on chapter changes, whoosh into every other cut
     sfx, k = [], 0
@@ -229,31 +247,20 @@ def build_audio(src, plan, total, tmp):
                        f"aformat=channel_layouts=stereo,adelay={ms}|{ms}[s{k}]")
             k += 1
     graph += ";" + ";".join(sfx)
-    graph += (f";[src]{''.join(f'[s{j}]' for j in range(k))}amix=inputs={k + 1}:normalize=0:duration=first,"
+    bed = "[mixed]" if music else "[src]"
+    graph += (f";{bed}{''.join(f'[s{j}]' for j in range(k))}amix=inputs={k + 1}:normalize=0:duration=first,"
               f"loudnorm=I=-14:TP=-1.0:LRA=11,aresample=48000,alimiter=limit=0.84:attack=0.5:release=40:level=false,atrim=0:{total:.4f}[out]")
     out = os.path.join(tmp, "audio.m4a")
-    run(["ffmpeg", "-y", "-v", "error", "-i", src, "-filter_complex", graph, "-map", "[out]",
+    run(["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", graph, "-map", "[out]",
          "-c:a", "aac", "-b:a", "192k", out])
     return out
 
 
 # --------------------------------------------------------------------------
-def main():
-    args = sys.argv[1:]
-    src_override = None
-    if "--source" in args:
-        i = args.index("--source")
-        src_override = args[i + 1]
-        del args[i:i + 2]
-    edl_path = args[0] if args else os.path.join(HERE, "edit.json")
-    with open(edl_path) as f:
-        edl = json.load(f)
+def render(edl, src, out):
+    """Render the edit decision list `edl` from video `src` to `out`."""
     fps = edl["fps"]
-    src = src_override or os.path.join(ROOT, edl["source"])
-    if not os.path.exists(src):
-        sys.exit(f"source video not found: {src}  (pass --source path.mp4)")
-    out = os.path.join(ROOT, edl["output"])
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     sw, sh = probe_size(src)
 
     plan, t = [], 0.0
@@ -270,7 +277,9 @@ def main():
 
     with tempfile.TemporaryDirectory(prefix="short_") as tmp:
         print("Building audio…")
-        audio = build_audio(src, plan, total, tmp)
+        music = edl.get("music")
+        audio = build_audio(src, plan, total, tmp, music, edl.get("music_start", 0.0),
+                            edl.get("source_volume", 0.35 if music else 1.0))
 
         print("Rendering frames…")
         enc = subprocess.Popen(
@@ -325,6 +334,22 @@ def main():
         if enc.wait():
             sys.exit("encode failed")
     print("Done ->", out)
+
+
+def main():
+    args = sys.argv[1:]
+    src_override = None
+    if "--source" in args:
+        i = args.index("--source")
+        src_override = args[i + 1]
+        del args[i:i + 2]
+    edl_path = args[0] if args else os.path.join(HERE, "edit.json")
+    with open(edl_path, encoding="utf-8") as f:
+        edl = json.load(f)
+    src = src_override or os.path.join(ROOT, edl["source"])
+    if not os.path.exists(src):
+        sys.exit(f"source video not found: {src}  (pass --source path.mp4)")
+    render(edl, src, os.path.join(ROOT, edl["output"]))
 
 
 if __name__ == "__main__":
