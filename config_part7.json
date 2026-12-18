@@ -1,0 +1,135 @@
+{
+  "output": "output/popular_vs_best_part7.mp4",
+  "fps": 30,
+  "segment_seconds": 5.5,
+  "handle": "",
+  "title_line1": [
+    "Popular",
+    " vs ",
+    "Best"
+  ],
+  "title_line2": "Songs of Iconic Rap Albums",
+  "subtitle": "(in my opinion/part 7)",
+  "albums": [
+    {
+      "title": "WE DON'T TRUST YOU",
+      "artist": "Future & Metro Boomin",
+      "cover": "assets/covers/wdty.jpg",
+      "placeholder_color": "#1c1c1c",
+      "popular": {
+        "song": "Like That",
+        "rating": "9.8/10",
+        "color": "#ff1a4b",
+        "clip": "assets/clips/like_that.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/like_that.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "Type Shit",
+        "rating": "9.9/10",
+        "color": "#ff9a1f",
+        "clip": "assets/clips/type_shit.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/type_shit.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "MUSIC",
+      "artist": "Playboi Carti",
+      "cover": "assets/covers/music.jpg",
+      "placeholder_color": "#7a0a0a",
+      "popular": {
+        "song": "EVIL J0RDAN",
+        "rating": "9.5/10",
+        "color": "#1fa0ff",
+        "clip": "assets/clips/evil_jordan.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/evil_jordan.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "RATHER LIE",
+        "rating": "9.8/10",
+        "color": "#f6d36b",
+        "clip": "assets/clips/rather_lie.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/rather_lie.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "OCTANE",
+      "artist": "TBD",
+      "cover": "assets/covers/octane.jpg",
+      "placeholder_color": "#3a3a6a",
+      "popular": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#8ee36a",
+        "clip": "assets/clips/octane_popular.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/octane_popular.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#9ce0d0",
+        "clip": "assets/clips/octane_best.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/octane_best.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "DON'T BE DUMB",
+      "artist": "TBD",
+      "cover": "assets/covers/dont_be_dumb.jpg",
+      "placeholder_color": "#2a4a2a",
+      "popular": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#b9a6ff",
+        "clip": "assets/clips/dbd_popular.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/dbd_popular.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#ff9ec4",
+        "clip": "assets/clips/dbd_best.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/dbd_best.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "NITROUS",
+      "artist": "TBD",
+      "cover": "assets/covers/nitrous.jpg",
+      "placeholder_color": "#4a2a5a",
+      "popular": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#ff5f3a",
+        "clip": "assets/clips/nitrous_popular.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/nitrous_popular.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#c8f06a",
+        "clip": "assets/clips/nitrous_best.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/nitrous_best.mp4",
+        "audio_start": 0
+      }
+    }
+  ]
+}
