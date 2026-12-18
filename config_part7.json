@@ -97,18 +97,18 @@
         "rating": "9.4/10",
         "color": "#b9a6ff",
         "clip": "assets/clips/dbd_popular.mp4",
-        "clip_start": 0,
+        "clip_start": 55.45,
         "audio": "assets/clips/dbd_popular.mp4",
-        "audio_start": 0
+        "audio_start": 55.45
       },
       "best": {
         "song": "Helicopter",
         "rating": "9.6/10",
         "color": "#ff9ec4",
         "clip": "assets/clips/dbd_best.mp4",
-        "clip_start": 0,
+        "clip_start": 18.65,
         "audio": "assets/clips/dbd_best.mp4",
-        "audio_start": 0
+        "audio_start": 18.65
       }
     },
     {
