@@ -121,18 +121,18 @@
         "rating": "9.5/10",
         "color": "#ff5f3a",
         "clip": "assets/clips/nitrous_popular.mp4",
-        "clip_start": 0,
+        "clip_start": 129.9,
         "audio": "assets/clips/nitrous_popular.mp4",
-        "audio_start": 0
+        "audio_start": 129.9
       },
       "best": {
         "song": "New Life",
         "rating": "9.7/10",
         "color": "#c8f06a",
         "clip": "assets/clips/nitrous_best.mp4",
-        "clip_start": 0,
+        "clip_start": 28.4,
         "audio": "assets/clips/nitrous_best.mp4",
-        "audio_start": 0
+        "audio_start": 28.4
       }
     }
   ]
