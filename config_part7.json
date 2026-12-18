@@ -20,19 +20,21 @@
         "song": "Like That",
         "rating": "9.8/10",
         "color": "#ff1a4b",
-        "clip": "assets/clips/like_that.mp4",
+        "clip": "",
         "clip_start": 0,
         "audio": "assets/clips/like_that.mp4",
-        "audio_start": 0
+        "audio_start": 148.4,
+        "bg_blur": false,
+        "bg_focus_x": 0.5
       },
       "best": {
         "song": "Type Shit",
         "rating": "9.9/10",
         "color": "#ff9a1f",
         "clip": "assets/clips/type_shit.mp4",
-        "clip_start": 0,
+        "clip_start": 129.9,
         "audio": "assets/clips/type_shit.mp4",
-        "audio_start": 0
+        "audio_start": 129.9
       }
     },
     {
@@ -45,18 +47,20 @@
         "rating": "9.5/10",
         "color": "#1fa0ff",
         "clip": "assets/clips/evil_jordan.mp4",
-        "clip_start": 0,
+        "clip_start": 0.9,
         "audio": "assets/clips/evil_jordan.mp4",
-        "audio_start": 0
+        "audio_start": 0.9
       },
       "best": {
         "song": "RATHER LIE",
         "rating": "9.8/10",
         "color": "#f6d36b",
-        "clip": "assets/clips/rather_lie.mp4",
+        "clip": "",
         "clip_start": 0,
         "audio": "assets/clips/rather_lie.mp4",
-        "audio_start": 0
+        "audio_start": 28.65,
+        "bg_blur": false,
+        "bg_focus_x": 0.5
       }
     },
     {
@@ -69,18 +73,18 @@
         "rating": "9.5/10",
         "color": "#8ee36a",
         "clip": "assets/clips/octane_popular.mp4",
-        "clip_start": 0,
+        "clip_start": 7.4,
         "audio": "assets/clips/octane_popular.mp4",
-        "audio_start": 0
+        "audio_start": 7.4
       },
       "best": {
         "song": "Rosary",
         "rating": "9.7/10",
         "color": "#9ce0d0",
         "clip": "assets/clips/octane_best.mp4",
-        "clip_start": 0,
+        "clip_start": 21.2,
         "audio": "assets/clips/octane_best.mp4",
-        "audio_start": 0
+        "audio_start": 21.2
       }
     },
     {
