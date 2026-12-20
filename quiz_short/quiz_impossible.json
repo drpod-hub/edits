@@ -3,20 +3,75 @@
   "output": "output/guess_the_brawler_impossible.mp4",
   "fps": 30,
   "plate": 386.0,
-  "plate_extra": [28.2, 84.5, 283.8, 357.5],
-
+  "plate_extra": [
+    28.2,
+    84.5,
+    283.8,
+    357.5
+  ],
   "title": "GUESS THE BRAWLER",
-  "stamp": "IMPOSSIBLE MODE",
-  "outro": "HOW MANY DID YOU GET?",
-  "outro2": "COMMENT YOUR SCORE",
-
+  "outro": "how many did you get? 👇",
   "rounds": [
-    {"src": 133.5, "hint": "silhouette", "answer": "POCO"},
-    {"src": 196.3, "hint": "zoom", "zx": 0.84, "zy": 0.47, "zoom_from": 9.0, "zoom_to": 5.5, "answer": "BUSTER"},
-    {"src": 39.5,  "hint": "pixel", "blocks": 6, "blocks_gain": 3, "answer": "SANDY"},
-    {"src": 146.2, "hint": "spotlight", "radius": 150, "answer": "ANGELO"},
-    {"src": 321.0, "hint": "pixel_silhouette", "blocks": 10, "blocks_gain": 4, "answer": "MAISIE"},
-    {"src": 171.5, "hint": "zoom", "zx": 0.55, "zy": 0.92, "zoom_from": 9.0, "zoom_to": 5.5, "answer": "MELODIE"},
-    {"src": 333.0, "hint": "spotlight", "radius": 120, "phase": 2.2, "sx": 0.4, "ax": 0.22, "answer": "CHARLIE"}
-  ]
+    {
+      "src": 133.5,
+      "hint": "silhouette",
+      "answer": "POCO",
+      "say": "ok starting easy"
+    },
+    {
+      "src": 196.3,
+      "hint": "zoom",
+      "zx": 0.84,
+      "zy": 0.47,
+      "zoom_from": 9.0,
+      "zoom_to": 5.5,
+      "answer": "BUSTER",
+      "say": "this one's actually hard"
+    },
+    {
+      "src": 39.5,
+      "hint": "pixel",
+      "blocks": 6,
+      "blocks_gain": 3,
+      "answer": "SANDY",
+      "say": "pixels won't save you"
+    },
+    {
+      "src": 146.2,
+      "hint": "spotlight",
+      "radius": 150,
+      "answer": "ANGELO",
+      "say": "lights off 😭"
+    },
+    {
+      "src": 321.0,
+      "hint": "pixel_silhouette",
+      "blocks": 10,
+      "blocks_gain": 4,
+      "answer": "MAISIE",
+      "say": "no way you get this one"
+    },
+    {
+      "src": 171.5,
+      "hint": "zoom",
+      "zx": 0.55,
+      "zy": 0.92,
+      "zoom_from": 9.0,
+      "zoom_to": 5.5,
+      "answer": "MELODIE",
+      "say": "it's a shoe. good luck"
+    },
+    {
+      "src": 333.0,
+      "hint": "spotlight",
+      "radius": 120,
+      "phase": 2.2,
+      "sx": 0.4,
+      "ax": 0.22,
+      "answer": "CHARLIE",
+      "say": "last one, don't choke"
+    }
+  ],
+  "subtitle": "impossible mode 💀",
+  "hook": "bet you can't get all 7"
 }
