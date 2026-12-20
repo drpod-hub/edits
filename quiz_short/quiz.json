@@ -3,15 +3,20 @@
   "output": "output/guess_the_brawler.mp4",
   "fps": 30,
 
-  "_doc": "Per round: src = second in the source to freeze, cx/cy = character centre (0..1 of width/height), size = crop side as a fraction of source height, hint = pixel|zoom, answer = name shown on reveal. Fill these in from the source video.",
+  "_doc": "Per round: src = second to freeze, end = last clean second (reveal holds after it), cx/cy = crop centre and size = crop side (fractions), zx/zy = zoom-hint start point, hint = pixel|zoom, answer = name on reveal.",
 
   "title": "GUESS THE *BRAWLER*",
-  "hook": "ONLY *TRUE FANS*|GET 6/6",
+  "hook": "ONLY *TRUE FANS*|GET 7/7",
   "question": "WHO IS THIS?",
   "outro": "HOW MANY DID|YOU GET? *COMMENT*",
 
   "rounds": [
-    {"src": 0.0, "cx": 0.5, "cy": 0.5, "size": 0.8, "hint": "pixel", "answer": "NAME 1"},
-    {"src": 0.0, "cx": 0.5, "cy": 0.5, "size": 0.8, "hint": "zoom",  "answer": "NAME 2"}
+    {"src": 258.0, "end": 259.8, "cx": 0.50, "cy": 0.41, "size": 0.76, "hint": "pixel", "answer": "SPIKE"},
+    {"src": 220.6, "end": 222.2, "cx": 0.50, "cy": 0.41, "size": 0.76, "zx": 0.49, "zy": 0.17, "hint": "zoom", "answer": "CROW"},
+    {"src": 61.3,  "end": 62.8,  "cx": 0.49, "cy": 0.42, "size": 0.76, "hint": "pixel", "answer": "EDGAR"},
+    {"src": 295.6, "end": 297.2, "cx": 0.51, "cy": 0.41, "size": 0.76, "zx": 0.53, "zy": 0.20, "hint": "zoom", "answer": "MR. P"},
+    {"src": 344.8, "end": 346.4, "cx": 0.50, "cy": 0.41, "size": 0.78, "hint": "pixel", "answer": "ASH"},
+    {"src": 72.6,  "end": 74.2,  "cx": 0.48, "cy": 0.42, "size": 0.76, "zx": 0.49, "zy": 0.24, "hint": "zoom", "answer": "KIT"},
+    {"src": 107.8, "end": 108.9, "cx": 0.50, "cy": 0.43, "size": 0.74, "hint": "pixel", "answer": "GUS"}
   ]
 }

@@ -40,10 +40,14 @@ def grab(src, t, sw, sh):
     return Image.frombytes("RGB", (sw, sh), r.stdout)
 
 
-def crop_box(rnd, sw, sh, zoom=1.0):
-    """Square crop around the round's focus point; size is a fraction of source height."""
+def crop_box(rnd, sw, sh, zoom=1.0, focus=False):
+    """Square crop around the round's focus point; size is a fraction of source height.
+    focus=True centres on zx/zy (the detail a zoom hint starts on) when given."""
     side = sh * rnd.get("size", 1.0) / zoom
-    cx, cy = rnd.get("cx", 0.5) * sw, rnd.get("cy", 0.5) * sh
+    cx, cy = rnd.get("cx", 0.5), rnd.get("cy", 0.5)
+    if focus:
+        cx, cy = rnd.get("zx", cx), rnd.get("zy", cy)
+    cx, cy = cx * sw, cy * sh
     x0 = min(max(cx - side / 2, 0), sw - side)
     y0 = min(max(cy - side / 2, 0), sh - side)
     return (x0, y0, x0 + side, y0 + side)
@@ -53,7 +57,7 @@ def hidden(frame, rnd, p, sw, sh):
     """The character during the countdown; p goes 0 -> 1 as time runs out."""
     if rnd.get("hint", "pixel") == "zoom":
         z = 4.0 - 2.2 * ease_out_cubic(p)  # 4x on the detail, pulling out to 1.8x
-        return frame.resize((W, FG_H), Image.LANCZOS, box=crop_box(rnd, sw, sh, z))
+        return frame.resize((W, FG_H), Image.LANCZOS, box=crop_box(rnd, sw, sh, z, focus=True))
     img = frame.resize((W, FG_H), Image.LANCZOS, box=crop_box(rnd, sw, sh))
     blocks = int(9 + 22 * p)  # 9x9 blocks clearing to ~31x31
     return img.resize((blocks, blocks), Image.BILINEAR).resize((W, FG_H), Image.NEAREST)
@@ -169,7 +173,7 @@ def main():
         first = hidden(stills[0], rounds[0], 0, sw, sh)
         for i in range(int(round(INTRO * fps))):
             tt = i / fps
-            c = base(stills[0])
+            c = base(first)  # blur the hidden image, not the frame: the frame may show the name
             c.paste(first, (0, FG_Y))
             paste_c(c, popped(title, tt, 0.24, 1.5, tilt=-6), W / 2, HEADER_Y)
             paste_c(c, popped(hook, tt - 0.25), W / 2, CAPTION_Y - 300)
@@ -180,8 +184,9 @@ def main():
             # countdown
             for i in range(int(round(GUESS * fps))):
                 tt = i / fps
-                c = base(stills[ri])
-                c.paste(hidden(stills[ri], r, tt / GUESS, sw, sh), (0, FG_Y))
+                hid = hidden(stills[ri], r, tt / GUESS, sw, sh)
+                c = base(hid)
+                c.paste(hid, (0, FG_Y))
                 paste_c(c, title, W / 2, HEADER_Y - 40)
                 paste_c(c, popped(badges[ri], tt, 0.2, 1.4), W / 2, HEADER_Y + 70)
                 paste_c(c, popped(ask, tt - 0.05), W / 2, CAPTION_Y)
@@ -191,7 +196,10 @@ def main():
                 emit(c)
             # reveal: live clip from the same moment
             n_rev = int(round(((OUTRO if last else REVEAL)) * fps))
-            frames = read_frames(src, r["src"], n_rev, fps, sw, sh)
+            # "end": last clean source second; past it the reveal holds that frame
+            n_live = n_rev if "end" not in r else max(1, min(n_rev, int((r["end"] - r["src"]) * fps)))
+            frames = list(read_frames(src, r["src"], n_live, fps, sw, sh))
+            frames += [frames[-1]] * (n_rev - len(frames))
             for i, fr in enumerate(frames):
                 tt = i / fps
                 c = base(fr)
