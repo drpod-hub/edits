@@ -1,0 +1,6 @@
+Sound effects: freesound.org, all Creative Commons 0 (public domain).
+tick.mp3     - "ClockTickSound_01.wav" by abyeditsound   https://freesound.org/s/450509/
+whoosh.mp3   - "Whoosh" by qubodup                       https://freesound.org/s/60013/
+correct.mp3  - "Correct Answer / That's Right!" by Beetlemuse  https://freesound.org/s/528957/
+correct2.mp3 - "Correct.wav" by CogFireStudios           https://freesound.org/s/421002/
+punch.mp3    - "PUNCH-BOXING-02.wav" by newagesoup       https://freesound.org/s/348243/

@@ -72,7 +72,7 @@ python auto_short.py video.mp4 --titulo "O COELHO *SE VINGOU*" --gancho "ESPERA 
 
 ## Guess-who quiz Short
 
-`quiz_short/make_quiz.py` builds a "Guess the brawler" quiz: each brawler is cut out of its frame (difference against an empty background plate), shown full-screen and hidden behind a 3-2-1 countdown (silhouette, heavy pixels, blocky silhouette, a wandering spotlight, or an extreme zoom on a detail), then revealed with its name. Text uses Lilita One (`fonts/`, OFL), the face Brawl Stars uses. Rounds go in `quiz_short/quiz.json` (hard mode) or `quiz_short/quiz_impossible.json`. Audio is synthesized ticks/hits; add a trending sound in the Shorts editor.
+`quiz_short/make_quiz.py` builds a "Guess the brawler" quiz: each brawler is cut out of its frame (difference against an empty background plate), shown full-screen and hidden behind a 3-2-1 countdown (silhouette, heavy pixels, blocky silhouette, a wandering spotlight, or an extreme zoom on a detail), then revealed with its name over a sun-burst. The look is a game-menu backdrop (sliding stripes, vignette, light grain), glossy round/difficulty badges, a draining timer bar, a hook line, and Twemoji stickers (`quiz_short/emoji/`, CC-BY 4.0). Text uses Lilita One (`fonts/`, OFL), the face Brawl Stars uses. Rounds go in `quiz_short/quiz.json` (hard mode) or `quiz_short/quiz_impossible.json`. Sound effects are CC0 one-shots from freesound.org (`quiz_short/sfx/CREDITS.txt`); add a trending sound in the Shorts editor. `QUIZ_STILLS=0.5,4.6 QUIZ_STILLS_DIR=dir` writes PNG stills only, for quick checks. Needs `cairosvg` only to re-render the emoji PNGs.
 
 ```bash
 python3 quiz_short/make_quiz.py quiz_short/quiz.json --source path/to/video.mp4   # -> output/guess_the_brawler_hard.mp4

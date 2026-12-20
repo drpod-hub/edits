@@ -1,0 +1,2 @@
+Emoji stickers: Twemoji (https://github.com/jdecked/twemoji), graphics licensed CC-BY 4.0.
+Rendered from the SVGs to 320px PNG.
