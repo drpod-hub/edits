@@ -1,0 +1,17 @@
+{
+  "source": "quiz_short/source.mp4",
+  "output": "output/guess_the_brawler.mp4",
+  "fps": 30,
+
+  "_doc": "Per round: src = second in the source to freeze, cx/cy = character centre (0..1 of width/height), size = crop side as a fraction of source height, hint = pixel|zoom, answer = name shown on reveal. Fill these in from the source video.",
+
+  "title": "GUESS THE *BRAWLER*",
+  "hook": "ONLY *TRUE FANS*|GET 6/6",
+  "question": "WHO IS THIS?",
+  "outro": "HOW MANY DID|YOU GET? *COMMENT*",
+
+  "rounds": [
+    {"src": 0.0, "cx": 0.5, "cy": 0.5, "size": 0.8, "hint": "pixel", "answer": "NAME 1"},
+    {"src": 0.0, "cx": 0.5, "cy": 0.5, "size": 0.8, "hint": "zoom",  "answer": "NAME 2"}
+  ]
+}

@@ -69,3 +69,11 @@ python auto_short.py video.mp4 --titulo "O COELHO *SE VINGOU*" --gancho "ESPERA 
 `*palavra*` fica amarela, `|` quebra a linha. Sem `--titulo`, o título vem do nome do arquivo. `--idioma en` troca as legendas padrão para inglês.
 
 **Ajustar à mão:** cada Short gera `prontos/<nome>_edit.json`. Edite os trechos ou legendas e renderize de novo com `python clash_short/make_short.py prontos/<nome>_edit.json`.
+
+## Guess-who quiz Short
+
+`quiz_short/make_quiz.py` builds a "Guess the brawler" quiz: each round hides a character (pixelation that clears, or an extreme zoom that pulls out) behind a 3-2-1 countdown, then reveals the live clip with the answer. Rounds go in `quiz_short/quiz.json`. Audio is synthesized ticks/chimes; add a trending sound in the Shorts editor.
+
+```bash
+python3 quiz_short/make_quiz.py quiz_short/quiz.json --source path/to/video.mp4   # -> output/guess_the_brawler.mp4
+```
