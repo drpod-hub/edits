@@ -72,7 +72,7 @@ python auto_short.py video.mp4 --titulo "O COELHO *SE VINGOU*" --gancho "ESPERA 
 
 ## Guess-who quiz Short
 
-`quiz_short/make_quiz.py` builds a "Guess the brawler" quiz: each brawler is cut out of its frame (difference against an empty background plate), shown full-screen and hidden behind a 3-2-1 countdown (silhouette, heavy pixels, or an extreme zoom on a detail), then revealed with its name. Text uses Lilita One (`fonts/`, OFL), the face Brawl Stars uses. Rounds go in `quiz_short/quiz.json`. Audio is synthesized ticks/hits; add a trending sound in the Shorts editor.
+`quiz_short/make_quiz.py` builds a "Guess the brawler" quiz: each brawler is cut out of its frame (difference against an empty background plate), shown full-screen and hidden behind a 3-2-1 countdown (silhouette, heavy pixels, blocky silhouette, a wandering spotlight, or an extreme zoom on a detail), then revealed with its name. Text uses Lilita One (`fonts/`, OFL), the face Brawl Stars uses. Rounds go in `quiz_short/quiz.json` (hard mode) or `quiz_short/quiz_impossible.json`. Audio is synthesized ticks/hits; add a trending sound in the Shorts editor.
 
 ```bash
 python3 quiz_short/make_quiz.py quiz_short/quiz.json --source path/to/video.mp4   # -> output/guess_the_brawler_hard.mp4

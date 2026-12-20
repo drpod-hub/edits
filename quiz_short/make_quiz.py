@@ -13,6 +13,7 @@ under it in the Shorts editor.
 Usage:  python3 quiz_short/make_quiz.py [quiz.json] [--source path.mp4]
 """
 import json
+import math
 import os
 import random
 import subprocess
@@ -21,6 +22,7 @@ import tempfile
 from io import BytesIO
 
 import numpy as np
+from scipy import ndimage
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1920
@@ -103,16 +105,41 @@ def grab(src, t):
     return Image.open(BytesIO(r.stdout)).convert("RGB")
 
 
+def clean_plate(src, t, others):
+    """Empty background frame with the top-centre logo replaced by the per-pixel median of
+    other frames there (their brawlers stand in different spots, so the median is background)."""
+    plate = np.asarray(grab(src, t)).copy()
+    sh, sw = plate.shape[:2]
+    y1, x0, x1 = int(sh * 0.2), int(sw * 0.36), int(sw * 0.64)
+    stack = np.stack([np.asarray(grab(src, o))[:y1, x0:x1] for o in others])
+    plate[:y1, x0:x1] = np.median(stack, axis=0).astype(np.uint8)
+    return Image.fromarray(plate)
+
+
 def cutout(frame, plate, rnd):
     """RGBA brawler at final on-screen size, cut out by difference with the plate."""
     sw, sh = frame.size
     diff = np.abs(np.asarray(frame, int) - np.asarray(plate, int)).sum(2)
-    m = (diff > 60).astype(np.uint8) * 255
+    f = np.asarray(frame, int)
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    bg_blue = (b > r + 70) & (b > g + 15) & (r < 110)  # the backdrop's own blues...
+    bg_blue[int(sh * 0.22):, :] = False                 # ...only where the patched logo was
+    m = ((diff > 60) & ~bg_blue).astype(np.uint8) * 255
     # drop the on-frame name label and the channel's round badge
     m[int(sh * rnd.get("cut_below", 0.78)):, :] = 0
     m[: int(sh * 0.17), : int(sw * 0.13)] = 0
     mask = (Image.fromarray(m).filter(ImageFilter.MedianFilter(5))
             .filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)))
+    # keep only sizeable pieces: drops compression specks, keeps props like Melodie's notes
+    # brawlers have closed dark outlines, so blue parts inside them come back here
+    filled = ndimage.binary_fill_holes(np.asarray(mask) > 0)
+    lab, n = ndimage.label(filled)
+    if n > 1:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        keep = np.isin(lab, 1 + np.flatnonzero(sizes >= sizes.max() * 0.03))
+    else:
+        keep = filled
+    mask = Image.fromarray((keep * 255).astype(np.uint8))
     box = mask.getbbox()
     rgb, mask = frame.crop(box), mask.crop(box)
     k = min(CHAR_MAX_H / rgb.height, CHAR_MAX_W / rgb.width)
@@ -147,13 +174,35 @@ def hidden(ch, rnd, p):
         s.putalpha(ch.getchannel("A"))
         _, _, x, y = char_pos(ch)
         return s, x, y
-    if hint == "pixel":
-        rows = int(rnd.get("blocks", 9) + 4 * p)  # stays coarse the whole time
+    if hint in ("pixel", "pixel_silhouette"):
+        rows = int(rnd.get("blocks", 9) + rnd.get("blocks_gain", 4) * p)  # stays coarse throughout
+        src = ch
+        if hint == "pixel_silhouette":
+            src = Image.new("RGBA", ch.size, SHADOW_COL + (255,))
+            src.putalpha(ch.getchannel("A"))
         k = rows / ch.height
-        small = ch.resize((max(1, int(ch.width * k)), rows), Image.BOX)
+        small = src.resize((max(1, int(ch.width * k)), rows), Image.BOX)
         small.putalpha(small.getchannel("A").point(lambda v: 255 if v > 110 else 0))
         _, _, x, y = char_pos(ch)
         return small.resize(ch.size, Image.NEAREST), x, y
+    if hint == "spotlight":
+        # dark screen; a small circle of light wanders over the brawler
+        w, h, x, y = char_pos(ch)
+        t = p * GUESS
+        cx = x + w * rnd.get("sx", 0.5) + rnd.get("ax", 0.3) * w * math.sin(2 * math.pi * 0.42 * t + rnd.get("phase", 0.6))
+        cy = y + h * 0.45 + rnd.get("ay", 0.33) * h * math.sin(2 * math.pi * 0.67 * t + 1.9)
+        r = rnd.get("radius", 150)
+        hole = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(hole).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+        hole = hole.filter(ImageFilter.GaussianBlur(r * 0.18))
+        dark = Image.new("RGBA", (W, H), (4, 5, 16, 0))
+        dark.putalpha(hole.point(lambda v: int((255 - v) * 0.94)))
+        lit = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        lit.alpha_composite(ch, (x, y))
+        a = np.asarray(lit.getchannel("A"), np.float32) * np.asarray(hole, np.float32) / 255
+        lit.putalpha(Image.fromarray(a.astype(np.uint8)))
+        dark.alpha_composite(lit)
+        return dark, 0, 0
     # zoom: the whole screen is a close-up around a detail, pulling out only partway
     z0, z1 = rnd.get("zoom_from", 6.0), rnd.get("zoom_to", 3.4)
     z = z0 + (z1 - z0) * (1 - (1 - p) ** 3)
@@ -222,7 +271,7 @@ def main():
 
     rounds = cfg["rounds"]
     nr = len(rounds)
-    plate = grab(src, cfg["plate"])
+    plate = clean_plate(src, cfg["plate"], [r["src"] for r in rounds] + cfg.get("plate_extra", []))
     bg = background(plate)
     chars = [cutout(grab(src, r["src"]), plate, r) for r in rounds]
 
