@@ -1,22 +1,23 @@
 {
   "source": "quiz_short/source.mp4",
-  "output": "output/guess_the_brawler.mp4",
+  "output": "output/guess_the_brawler_hard.mp4",
   "fps": 30,
+  "plate": 386.0,
 
-  "_doc": "Per round: src = second to freeze, end = last clean second (reveal holds after it), cx/cy = crop centre and size = crop side (fractions), zx/zy = zoom-hint start point, hint = pixel|zoom, answer = name on reveal.",
+  "_doc": "plate = second showing the empty background. Per round: src = clean second with the brawler alone, hint = silhouette|pixel|zoom, blocks = pixel rows (lower = harder), zx/zy = zoom detail (0..1 of the brawler's box), zoom_from/zoom_to, answer.",
 
-  "title": "GUESS THE *BRAWLER*",
-  "hook": "ONLY *TRUE FANS*|GET 7/7",
-  "question": "WHO IS THIS?",
-  "outro": "HOW MANY DID|YOU GET? *COMMENT*",
+  "title": "GUESS THE BRAWLER",
+  "stamp": "HARD MODE",
+  "outro": "HOW MANY DID YOU GET?",
+  "outro2": "COMMENT YOUR SCORE",
 
   "rounds": [
-    {"src": 258.0, "end": 259.8, "cx": 0.50, "cy": 0.41, "size": 0.76, "hint": "pixel", "answer": "SPIKE"},
-    {"src": 220.6, "end": 222.2, "cx": 0.50, "cy": 0.41, "size": 0.76, "zx": 0.49, "zy": 0.17, "hint": "zoom", "answer": "CROW"},
-    {"src": 61.3,  "end": 62.8,  "cx": 0.49, "cy": 0.42, "size": 0.76, "hint": "pixel", "answer": "EDGAR"},
-    {"src": 295.6, "end": 297.2, "cx": 0.51, "cy": 0.41, "size": 0.76, "zx": 0.53, "zy": 0.20, "hint": "zoom", "answer": "MR. P"},
-    {"src": 344.8, "end": 346.4, "cx": 0.50, "cy": 0.41, "size": 0.78, "hint": "pixel", "answer": "ASH"},
-    {"src": 72.6,  "end": 74.2,  "cx": 0.48, "cy": 0.42, "size": 0.76, "zx": 0.49, "zy": 0.24, "hint": "zoom", "answer": "KIT"},
-    {"src": 107.8, "end": 108.9, "cx": 0.50, "cy": 0.43, "size": 0.74, "hint": "pixel", "answer": "GUS"}
+    {"src": 183.8, "hint": "pixel", "blocks": 9, "answer": "FANG"},
+    {"src": 28.2,  "hint": "silhouette", "answer": "BYRON"},
+    {"src": 271.0, "hint": "zoom", "zx": 0.42, "zy": 0.14, "zoom_from": 6.5, "zoom_to": 3.6, "answer": "RUFFS"},
+    {"src": 84.5,  "hint": "silhouette", "answer": "BUZZ"},
+    {"src": 357.5, "hint": "zoom", "zx": 0.12, "zy": 0.50, "zoom_from": 6.0, "zoom_to": 3.4, "answer": "LOU"},
+    {"src": 208.6, "hint": "pixel", "blocks": 8, "answer": "JANET"},
+    {"src": 283.8, "hint": "silhouette", "answer": "WILLOW"}
   ]
 }

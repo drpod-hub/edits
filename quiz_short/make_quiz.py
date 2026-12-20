@@ -1,81 +1,176 @@
 #!/usr/bin/env python3
-"""Render a "Guess who" quiz Short (1080x1920) from a Supercell video.
+"""Render a "Guess the brawler" quiz Short (1080x1920).
 
-Each round freezes a frame of the source, hides the character (heavy
-pixelation that slowly clears, or an extreme zoom that slowly pulls out),
-counts down 3-2-1, then reveals the live clip with a flash and the answer.
-The quiz.json file lists the rounds: source time, the square crop that
-frames the character, the hint mode and the answer.
+Each round cuts the brawler out of its source frame (difference against an
+empty background plate from the same video), places it full-screen on that
+background, hides it for a 3-2-1 countdown (silhouette, heavy pixels, or an
+extreme zoom on a detail) and then reveals it with its name. Text uses
+Lilita One, the face Brawl Stars' own UI is drawn in.
 
-Audio is synthesized (ticks, reveal chime, boom), leaving room for a
-trending sound added in the YouTube Shorts editor.
+Audio is synthesized (ticks, whoosh, hit) so a trending sound can be laid
+under it in the Shorts editor.
 
 Usage:  python3 quiz_short/make_quiz.py [quiz.json] [--source path.mp4]
 """
 import json
 import os
+import random
 import subprocess
 import sys
 import tempfile
+from io import BytesIO
 
-from PIL import Image, ImageDraw, ImageFilter
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+W, H = 1080, 1920
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-sys.path.insert(0, os.path.join(ROOT, "clash_short"))
-from make_short import (W, H, FG_Y, FG_H, HEADER_Y, CAPTION_Y, BAR_Y, YELLOW,  # noqa: E402
-                        WHITE, BLACK, font, ease_out_cubic, render_text, popped,
-                        paste_c, probe_size, read_frames, compose_bg, run)
+FONT = os.path.join(ROOT, "fonts", "LilitaOne-Regular.ttf")
 
-INTRO = 1.6             # title card before round 1
-GUESS = 3.0             # countdown length
-REVEAL = 1.8            # live clip + answer
-OUTRO = 2.2             # "how many did you get?" on the last reveal
+CHAR_FEET = 1390        # y of the brawler's feet
+CHAR_MAX_H, CHAR_MAX_W = 1020, 980
+LABEL_Y = 1545          # countdown number, then the name
+TITLE_Y, COUNTER_Y = 215, 330
 
+INTRO, GUESS, REVEAL, OUTRO = 1.5, 3.0, 1.5, 2.0
 
-def grab(src, t, sw, sh):
-    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", src, "-frames:v", "1",
-                        "-vf", "eq=saturation=1.25:contrast=1.06,format=rgb24", "-f", "rawvideo", "-"],
-                       capture_output=True, check=True)
-    return Image.frombytes("RGB", (sw, sh), r.stdout)
+WHITE, BLACK, YELLOW, RED = (255, 255, 255), (0, 0, 0), (255, 214, 0), (255, 64, 64)
+SHADOW_COL = (14, 16, 40)
 
 
-def crop_box(rnd, sw, sh, zoom=1.0, focus=False):
-    """Square crop around the round's focus point; size is a fraction of source height.
-    focus=True centres on zx/zy (the detail a zoom hint starts on) when given."""
-    side = sh * rnd.get("size", 1.0) / zoom
-    cx, cy = rnd.get("cx", 0.5), rnd.get("cy", 0.5)
-    if focus:
-        cx, cy = rnd.get("zx", cx), rnd.get("zy", cy)
-    cx, cy = cx * sw, cy * sh
-    x0 = min(max(cx - side / 2, 0), sw - side)
-    y0 = min(max(cy - side / 2, 0), sh - side)
-    return (x0, y0, x0 + side, y0 + side)
-
-
-def hidden(frame, rnd, p, sw, sh):
-    """The character during the countdown; p goes 0 -> 1 as time runs out."""
-    if rnd.get("hint", "pixel") == "zoom":
-        z = 4.0 - 2.2 * ease_out_cubic(p)  # 4x on the detail, pulling out to 1.8x
-        return frame.resize((W, FG_H), Image.LANCZOS, box=crop_box(rnd, sw, sh, z, focus=True))
-    img = frame.resize((W, FG_H), Image.LANCZOS, box=crop_box(rnd, sw, sh))
-    blocks = int(9 + 22 * p)  # 9x9 blocks clearing to ~31x31
-    return img.resize((blocks, blocks), Image.BILINEAR).resize((W, FG_H), Image.NEAREST)
-
-
-def countdown_ring(n, frac):
-    """Big number in a ring that drains over the current second."""
-    s = 230
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+# --------------------------------------------------------------------------
+# Text: Brawl Stars style, heavy black outline and a hard drop shadow.
+# "*word*" is yellow.
+# --------------------------------------------------------------------------
+def text(s, size, fill=WHITE, tilt=0.0):
+    f = ImageFont.truetype(FONT, size)
+    runs = [(part, YELLOW if i % 2 else fill) for i, part in enumerate(s.split("*")) if part]
+    stroke = max(3, size // 10)
+    drop = max(3, size // 11)
+    w = int(sum(f.getlength(t) for t, _ in runs))
+    asc, desc = f.getmetrics()
+    pad = stroke + drop + 6
+    img = Image.new("RGBA", (w + pad * 2, asc + desc + pad * 2), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    d.ellipse([8, 8, s - 8, s - 8], fill=(0, 0, 0, 190))
-    d.arc([14, 14, s - 14, s - 14], -90, -90 + 360 * (1 - frac), fill=YELLOW + (255,), width=16)
-    d.text((s / 2, s / 2 + 4), str(n), font=font("ExtraBold", 130), fill=WHITE, anchor="mm",
-           stroke_width=5, stroke_fill=BLACK)
+    for dy, solid in ((drop, True), (0, False)):
+        x = pad
+        for t, col in runs:
+            d.text((x, pad + dy), t, font=f, fill=BLACK if solid else col,
+                   stroke_width=stroke, stroke_fill=BLACK)
+            x += f.getlength(t)
+    if tilt:
+        img = img.rotate(tilt, resample=Image.BICUBIC, expand=True)
     return img
 
 
-def build_audio(rounds, total, tmp):
+def ease_out_back(p):
+    return 1 + 2.70158 * (p - 1) ** 3 + 1.70158 * (p - 1) ** 2
+
+
+def pop(img, t, dur=0.2, start=1.6):
+    if t <= 0:
+        return None
+    if t >= dur:
+        return img
+    p = t / dur
+    s = start - (start - 1) * ease_out_back(p)
+    im = img.resize((max(1, int(img.width * s)), max(1, int(img.height * s))), Image.BICUBIC)
+    if p < 0.4:
+        im.putalpha(im.getchannel("A").point(lambda v: int(v * p / 0.4)))
+    return im
+
+
+def comp(canvas, img, x, y):
+    """alpha_composite that tolerates images hanging off the canvas edge."""
+    l, t = max(0, -x), max(0, -y)
+    r, b = min(img.width, canvas.width - x), min(img.height, canvas.height - y)
+    if r > l and b > t:
+        canvas.alpha_composite(img.crop((l, t, r, b)), (x + l, y + t))
+
+
+def put(canvas, img, cx, cy):
+    if img is not None:
+        comp(canvas, img, int(cx - img.width / 2), int(cy - img.height / 2))
+
+
+# --------------------------------------------------------------------------
+# Source frames and cut-outs
+# --------------------------------------------------------------------------
+def grab(src, t):
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", src, "-frames:v", "1",
+                        "-f", "image2pipe", "-vcodec", "png", "-"], capture_output=True, check=True)
+    return Image.open(BytesIO(r.stdout)).convert("RGB")
+
+
+def cutout(frame, plate, rnd):
+    """RGBA brawler at final on-screen size, cut out by difference with the plate."""
+    sw, sh = frame.size
+    diff = np.abs(np.asarray(frame, int) - np.asarray(plate, int)).sum(2)
+    m = (diff > 60).astype(np.uint8) * 255
+    # drop the on-frame name label and the channel's round badge
+    m[int(sh * rnd.get("cut_below", 0.78)):, :] = 0
+    m[: int(sh * 0.17), : int(sw * 0.13)] = 0
+    mask = (Image.fromarray(m).filter(ImageFilter.MedianFilter(5))
+            .filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3)))
+    box = mask.getbbox()
+    rgb, mask = frame.crop(box), mask.crop(box)
+    k = min(CHAR_MAX_H / rgb.height, CHAR_MAX_W / rgb.width)
+    size = (int(rgb.width * k), int(rgb.height * k))
+    rgb = rgb.resize(size, Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 60, 2))
+    mask = mask.resize(size, Image.BICUBIC).filter(ImageFilter.GaussianBlur(2.2))
+    mask = mask.point(lambda v: 0 if v < 70 else 255 if v > 185 else int((v - 70) * 255 / 115))
+    out = rgb.convert("RGBA")
+    out.putalpha(mask)
+    return out
+
+
+def background(plate):
+    """9:16 fill from the plate, skipping its top fifth (the source channel's logo lives there)."""
+    sw, sh = plate.size
+    top = int(sh * 0.2)
+    cw = (sh - top) * W // H
+    bg = plate.crop(((sw - cw) // 2, top, (sw - cw) // 2 + cw, sh)).resize((W, H), Image.BICUBIC)
+    return bg.filter(ImageFilter.GaussianBlur(5)).convert("RGBA")
+
+
+def char_pos(ch, scale=1.0):
+    w, h = int(ch.width * scale), int(ch.height * scale)
+    return w, h, int(W / 2 - w / 2), int(CHAR_FEET - h + (1 - scale) * ch.height / 2)
+
+
+def hidden(ch, rnd, p):
+    """(image, x, y) of the brawler hidden for countdown progress p in [0, 1]."""
+    hint = rnd.get("hint", "silhouette")
+    if hint == "silhouette":
+        s = Image.new("RGBA", ch.size, SHADOW_COL + (255,))
+        s.putalpha(ch.getchannel("A"))
+        _, _, x, y = char_pos(ch)
+        return s, x, y
+    if hint == "pixel":
+        rows = int(rnd.get("blocks", 9) + 4 * p)  # stays coarse the whole time
+        k = rows / ch.height
+        small = ch.resize((max(1, int(ch.width * k)), rows), Image.BOX)
+        small.putalpha(small.getchannel("A").point(lambda v: 255 if v > 110 else 0))
+        _, _, x, y = char_pos(ch)
+        return small.resize(ch.size, Image.NEAREST), x, y
+    # zoom: the whole screen is a close-up around a detail, pulling out only partway
+    z0, z1 = rnd.get("zoom_from", 6.0), rnd.get("zoom_to", 3.4)
+    z = z0 + (z1 - z0) * (1 - (1 - p) ** 3)
+    vw, vh = W / z, H / z
+    fx, fy = rnd.get("zx", 0.5) * ch.width, rnd.get("zy", 0.5) * ch.height
+    x0, y0 = fx - vw / 2, fy - vh / 2
+    win = Image.new("RGBA", (int(vw), int(vh)), (0, 0, 0, 0))
+    win.alpha_composite(ch.crop((int(max(x0, 0)), int(max(y0, 0)),
+                                 int(min(x0 + vw, ch.width)), int(min(y0 + vh, ch.height)))),
+                        (int(max(-x0, 0)), int(max(-y0, 0))))
+    return win.resize((W, H), Image.BICUBIC), 0, 0
+
+
+# --------------------------------------------------------------------------
+# Audio
+# --------------------------------------------------------------------------
+def build_audio(starts, total, tmp):
     parts, k = [], 0
 
     def at(sec, src):
@@ -84,28 +179,30 @@ def build_audio(rounds, total, tmp):
         parts.append(f"{src},aformat=sample_rates=48000:channel_layouts=stereo,adelay={ms}|{ms}[s{k}]")
         k += 1
 
-    boom = "aevalsrc='0.9*sin(2*PI*(38+110*exp(-t*14))*t)*exp(-t*4.5)':s=48000:d=0.9"
-    tick = "aevalsrc='0.35*sin(2*PI*1500*t)*exp(-t*60)':s=48000:d=0.08"
-    ding = ("aevalsrc='0.4*(sin(2*PI*880*t)+0.6*sin(2*PI*1320*t)+0.3*sin(2*PI*1760*t))"
-            "*exp(-t*3)':s=48000:d=1.2")
-    whoosh = ("anoisesrc=d=0.34:c=pink:a=0.5:s=48000,highpass=f=500,lowpass=f=5000,"
-              "afade=t=in:d=0.22:curve=exp,afade=t=out:st=0.22:d=0.12,volume=0.5")
-    at(0, boom)
-    for r in rounds:
-        at(max(0, r["t0"] - 0.22), whoosh)
+    tick = "aevalsrc='0.5*sin(2*PI*620*t)*exp(-t*45)+0.25*sin(2*PI*1240*t)*exp(-t*70)':s=48000:d=0.12"
+    hit = "aevalsrc='0.9*sin(2*PI*(40+120*exp(-t*16))*t)*exp(-t*5)':s=48000:d=0.8"
+    whoosh = ("anoisesrc=d=0.3:c=pink:a=0.5:s=48000,highpass=f=700,lowpass=f=6000,"
+              "afade=t=in:d=0.2:curve=exp,afade=t=out:st=0.2:d=0.1,volume=0.45")
+    at(0, hit)
+    for t0 in starts:
         for s in range(3):
-            at(r["t0"] + s, tick)
-        at(r["t0"] + GUESS, ding)
-        at(r["t0"] + GUESS, boom)
+            at(t0 + s, tick)
+        at(t0 + GUESS - 0.2, whoosh)
+        at(t0 + GUESS, hit)
     graph = (f"anullsrc=r=48000:cl=stereo:d={total:.3f}[base];" + ";".join(parts) +
              f";[base]{''.join(f'[s{j}]' for j in range(k))}amix=inputs={k + 1}:normalize=0:duration=first,"
-             f"loudnorm=I=-14:TP=-1.0:LRA=11,aresample=48000,alimiter=limit=0.84:attack=0.5:release=40:level=false[out]")
+             "loudnorm=I=-15:TP=-1.0:LRA=11,aresample=48000,"
+             "alimiter=limit=0.84:attack=0.5:release=40:level=false[out]")
     out = os.path.join(tmp, "audio.m4a")
-    run(["ffmpeg", "-y", "-v", "error", "-filter_complex", graph, "-map", "[out]",
-         "-t", f"{total:.3f}", "-c:a", "aac", "-b:a", "192k", out])
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-filter_complex", graph, "-map", "[out]",
+                        "-t", f"{total:.3f}", "-c:a", "aac", "-b:a", "192k", out],
+                       capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stderr[-2000:])
     return out
 
 
+# --------------------------------------------------------------------------
 def main():
     args = sys.argv[1:]
     src_override = None
@@ -122,101 +219,72 @@ def main():
         sys.exit(f"source video not found: {src}  (pass --source path.mp4)")
     out = os.path.join(ROOT, cfg["output"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    sw, sh = probe_size(src)
 
     rounds = cfg["rounds"]
-    t = INTRO
-    for r in rounds:
-        r["t0"] = t
-        t += GUESS + REVEAL
-    total = t + OUTRO - REVEAL  # the outro stretches the last reveal
-    n_total = int(round(total * fps))
     nr = len(rounds)
+    plate = grab(src, cfg["plate"])
+    bg = background(plate)
+    chars = [cutout(grab(src, r["src"]), plate, r) for r in rounds]
+
+    starts = [INTRO + i * (GUESS + REVEAL) for i in range(nr)]
+    total = INTRO + nr * (GUESS + REVEAL) + OUTRO
     print(f"{nr} rounds, {total:.1f}s")
 
-    title = render_text(cfg.get("title", "GUESS THE *BRAWLER*"), 84)
-    hook = render_text(cfg.get("hook", f"ONLY *TRUE FANS*|GET {nr}/{nr}"), 96)
-    ask = render_text(cfg.get("question", "WHO IS THIS?"), 92)
-    outro = render_text(cfg.get("outro", "HOW MANY DID|YOU GET? *COMMENT*"), 92)
-    answers = [render_text(f"*{r['answer']}*", 140) for r in rounds]
-    badges = [render_text(f"ROUND *{i + 1}/{nr}*", 58) for i in range(nr)]
+    title_big = text(cfg.get("title", "GUESS THE BRAWLER"), 112)
+    stamp = text(cfg.get("stamp", "HARD MODE"), 92, RED, tilt=6)
+    title = text(cfg.get("title", "GUESS THE BRAWLER"), 70)
+    counters = [text(f"{i + 1}/{nr}", 96, YELLOW) for i in range(nr)]
+    numbers = [text(str(n), 170) for n in (3, 2, 1)]
+    names = [text(r["answer"], 132, YELLOW, tilt=random.Random(i).choice((-4, -2, 3, 5)))
+             for i, r in enumerate(rounds)]
+    outro1 = text(cfg.get("outro", "HOW MANY DID YOU GET?"), 84)
+    outro2 = text(cfg.get("outro2", "COMMENT YOUR SCORE"), 66, YELLOW)
 
     with tempfile.TemporaryDirectory(prefix="quiz_") as tmp:
-        print("Building audio…")
-        audio = build_audio(rounds, total, tmp)
-        print("Rendering frames…")
+        audio = build_audio(starts, total, tmp)
         enc = subprocess.Popen(
             ["ffmpeg", "-y", "-v", "error",
              "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
              "-i", audio, "-map", "0:v", "-map", "1:a",
-             "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
              "-c:a", "copy", "-movflags", "+faststart", "-shortest", out],
             stdin=subprocess.PIPE)
-
-        stills = [grab(src, r["src"], sw, sh) for r in rounds]
-        live = {}
-        frame_no = 0
-
-        def emit(canvas):
-            nonlocal frame_no
-            d = ImageDraw.Draw(canvas)
-            d.rectangle([0, BAR_Y, W, BAR_Y + 12], fill=(0, 0, 0, 255))
-            d.rectangle([0, BAR_Y + 2, int(W * (frame_no + 1) / n_total), BAR_Y + 10],
-                        fill=YELLOW + (255,))
-            enc.stdin.write(canvas.convert("RGB").tobytes())
-            frame_no += 1
-
-        def base(frame):
-            return compose_bg(frame)
-
-        # intro: round 1 hidden at its starting state, title + hook
-        first = hidden(stills[0], rounds[0], 0, sw, sh)
-        for i in range(int(round(INTRO * fps))):
-            tt = i / fps
-            c = base(first)  # blur the hidden image, not the frame: the frame may show the name
-            c.paste(first, (0, FG_Y))
-            paste_c(c, popped(title, tt, 0.24, 1.5, tilt=-6), W / 2, HEADER_Y)
-            paste_c(c, popped(hook, tt - 0.25), W / 2, CAPTION_Y - 300)
-            emit(c)
-
-        for ri, r in enumerate(rounds):
-            last = ri == nr - 1
-            # countdown
-            for i in range(int(round(GUESS * fps))):
-                tt = i / fps
-                hid = hidden(stills[ri], r, tt / GUESS, sw, sh)
-                c = base(hid)
-                c.paste(hid, (0, FG_Y))
-                paste_c(c, title, W / 2, HEADER_Y - 40)
-                paste_c(c, popped(badges[ri], tt, 0.2, 1.4), W / 2, HEADER_Y + 70)
-                paste_c(c, popped(ask, tt - 0.05), W / 2, CAPTION_Y)
-                sec = int(tt)
-                ring = countdown_ring(3 - sec, tt - sec)
-                paste_c(c, popped(ring, tt - sec, 0.15, 1.35), W - 170, FG_Y + 160)
-                emit(c)
-            # reveal: live clip from the same moment
-            n_rev = int(round(((OUTRO if last else REVEAL)) * fps))
-            # "end": last clean source second; past it the reveal holds that frame
-            n_live = n_rev if "end" not in r else max(1, min(n_rev, int((r["end"] - r["src"]) * fps)))
-            frames = list(read_frames(src, r["src"], n_live, fps, sw, sh))
-            frames += [frames[-1]] * (n_rev - len(frames))
-            for i, fr in enumerate(frames):
-                tt = i / fps
-                c = base(fr)
-                punch = 1 + 0.12 * (1 - ease_out_cubic(min(tt / 0.22, 1)))
-                box = crop_box(r, sw, sh, punch)
-                c.paste(fr.resize((W, FG_H), Image.LANCZOS, box=box), (0, FG_Y))
-                paste_c(c, title, W / 2, HEADER_Y - 40)
-                paste_c(c, badges[ri], W / 2, HEADER_Y + 70)
-                paste_c(c, popped(answers[ri], tt, 0.22, 1.8, tilt=8), W / 2, CAPTION_Y)
-                if last and tt > 0.9:
-                    paste_c(c, popped(outro, tt - 0.9), W / 2, FG_Y + 260)
-                if tt < 0.12:
-                    a = int(220 * (1 - tt / 0.12))
-                    c.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, a)))
-                emit(c)
-            print(f"  round {ri + 1}/{nr}")
-
+        rng = random.Random(3)
+        for n in range(int(round(total * fps))):
+            t = n / fps
+            c = bg.copy()
+            if t < INTRO:
+                img, x, y = hidden(chars[0], rounds[0], 0)
+                comp(c, img, x, y)
+                put(c, pop(title_big, t, 0.22, 1.4), W / 2, TITLE_Y + 40)
+                put(c, pop(stamp, t - 0.35, 0.18, 2.2), W / 2 + 140, TITLE_Y + 175)
+            else:
+                ri = min(int((t - INTRO) // (GUESS + REVEAL)), nr - 1)
+                tr = t - starts[ri]
+                ch, rnd = chars[ri], rounds[ri]
+                if tr < GUESS:
+                    img, x, y = hidden(ch, rnd, tr / GUESS)
+                    comp(c, img, x, y)
+                    sec = int(tr)
+                    put(c, pop(numbers[sec], tr - sec, 0.14, 1.5), W / 2, LABEL_Y)
+                else:
+                    rt = tr - GUESS
+                    s = 1.22 - 0.22 * ease_out_back(min(rt / 0.22, 1))
+                    w, h, x, y = char_pos(ch, s)
+                    if rt < 0.18:  # small hit shake on the reveal
+                        a = 16 * (1 - rt / 0.18)
+                        x, y = x + int(rng.uniform(-a, a)), y + int(rng.uniform(-a, a))
+                    comp(c, ch.resize((w, h), Image.BICUBIC) if s != 1 else ch, x, y)
+                    put(c, pop(names[ri], rt - 0.04, 0.2, 1.8), W / 2, LABEL_Y)
+                # header goes on top of the brawler (a full-screen zoom would cover it)
+                if ri == nr - 1 and tr > GUESS + REVEAL - 0.2:
+                    ot = tr - GUESS - REVEAL
+                    put(c, pop(outro1, ot + 0.2, 0.2), W / 2, TITLE_Y)
+                    put(c, pop(outro2, ot - 0.1, 0.2), W / 2, COUNTER_Y - 10)
+                else:
+                    put(c, title, W / 2, TITLE_Y)
+                    put(c, pop(counters[ri], tr, 0.16, 1.5), W / 2, COUNTER_Y)
+            enc.stdin.write(c.convert("RGB").tobytes())
         enc.stdin.close()
         if enc.wait():
             sys.exit("encode failed")
