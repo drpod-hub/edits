@@ -3,7 +3,12 @@
   "output": "output/guess_the_card_pekka.mp4",
   "fps": 30,
   "frame": 60.5,
-  "crop": [138, 150, 282, 406],
+  "crop": [
+    138,
+    150,
+    282,
+    406
+  ],
   "title": "GUESS THE CARD",
   "subtitle": "clash royale edition",
   "hook": "how many hints do you need?",
@@ -15,5 +20,16 @@
     "big sword, full armor"
   ],
   "answer": "Pekka",
-  "outro": "which hint did you get it on? 👇"
+  "outro": "which hint did you get it on? 👇",
+  "voice": "ryan",
+  "intro_line": "Guess the Clash Royale card!",
+  "hints_say": [
+    "it costs seven elixir.",
+    "it only attacks ground troops.",
+    "it has a little brother.",
+    "it loves butterflies.",
+    "big sword, full armor."
+  ],
+  "reveal_line": "It's the Pekka!",
+  "end_line": "Subscribe for part two!"
 }

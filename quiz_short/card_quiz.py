@@ -147,12 +147,41 @@ def card_frame(thumb, w=420):
     return img
 
 
-def build_audio(n_hints, total, reveal_at, intro_pops, end_pops, tmp):
-    inputs, parts, k = [], [], 0
+VOICE_URL = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/{n}/high/en_US-{n}-high.onnx"
 
-    def at(sec, name, vol, trim=None):
+
+def narrate(lines, voice, tmp):
+    """Piper TTS, one wav per line; returns [(path, seconds)]. The voice model is
+    downloaded once into quiz_short/voices/ (gitignored)."""
+    import urllib.request
+    import wave
+    from piper import PiperVoice
+    from piper.config import SynthesisConfig
+    vdir = os.path.join(mq.HERE, "voices")
+    os.makedirs(vdir, exist_ok=True)
+    model = os.path.join(vdir, f"en_US-{voice}-high.onnx")
+    for ext in ("", ".json"):
+        if not os.path.exists(model + ext):
+            urllib.request.urlretrieve(VOICE_URL.format(n=voice) + ext, model + ext)
+    v = PiperVoice.load(model)
+    out = []
+    for i, line in enumerate(lines):
+        fn = os.path.join(tmp, f"vo_{i}.wav")
+        with wave.open(fn, "wb") as w:
+            v.synthesize_wav(line, w, syn_config=SynthesisConfig(length_scale=0.85))
+        with wave.open(fn) as w:
+            out.append((fn, w.getnframes() / w.getframerate()))
+    return out
+
+
+def build_audio(n_hints, total, reveal_at, intro_pops, end_pops, tmp, vo=()):
+    inputs, parts, k = [], [], 0
+    duck = 0.55 if vo else 1.0
+
+    def at(sec, name, vol, trim=None, path=None):
         nonlocal k
-        inputs.extend(["-i", os.path.join(mq.SFX, name + ".mp3")])
+        inputs.extend(["-i", path or os.path.join(mq.SFX, name + ".mp3")])
+        vol = vol if path else vol * duck
         ms = int(sec * 1000)
         tr = f"atrim={trim[0]}:{trim[1]},asetpts=PTS-STARTPTS," if trim else ""
         parts.append(f"[{k}:a]{tr}aformat=sample_rates=48000:channel_layouts=stereo,"
@@ -173,6 +202,8 @@ def build_audio(n_hints, total, reveal_at, intro_pops, end_pops, tmp):
     for t in end_pops:
         at(t, "whoosh", 0.5)
     at(end_pops[0], "correct2", 0.9)
+    for t0, path in vo:
+        at(t0, None, 1.9, path=path)
     graph = (f"aevalsrc=0:s=48000:c=stereo:d={total:.3f}[base];" + ";".join(parts) +
              f";[base]{''.join(f'[s{j}]' for j in range(k))}amix=inputs={k + 1}:normalize=0:duration=first,"
              "loudnorm=I=-15:TP=-1.0:LRA=11,aresample=48000,"
@@ -248,9 +279,25 @@ def main():
     stills = os.environ.get("QUIZ_STILLS")
     want = {int(round(float(v) * fps)) for v in stills.split(",")} if stills else None
     with tempfile.TemporaryDirectory(prefix="card_") as tmp:
+        vo = []
+        hint_win = [(0.3, HINT - 0.2)] * n  # when a hint's words are on screen (relative to the hint)
+        if cfg.get("voice"):
+            nums = ["one", "two", "three", "four", "five", "six", "seven", "eight"]
+            says = cfg.get("hints_say", hints)
+            vo_lines = [cfg.get("intro_line", "Guess the card!")]
+            vo_lines += [f"Hint {nums[i]}: {says[i]}" for i in range(n)]
+            vo_lines += [cfg.get("reveal_line", f"It's {cfg['answer']}!"), cfg.get("end_line", "Subscribe for part two!")]
+            clips = narrate(vo_lines, cfg["voice"], tmp)
+            starts = [0.3] + [INTRO + i * HINT + 0.15 for i in range(n)] + [reveal_at + 0.2, end_at + 0.1]
+            vo = [(t0, c[0]) for t0, c in zip(starts, clips)]
+            # "Hint one:" takes ~0.6 s; show the hint's words while the rest is spoken
+            hint_win = [(0.15 + 0.6, 0.15 + clips[1 + i][1]) for i in range(n)]
+            ed = clips[-1][1]
+            wstep_vo = max(0.2, (ed - 0.1) / len(words))
+            end_pops[:] = [end_at + 0.1 + i * wstep_vo for i in range(len(words))]
         enc = None
         if not stills:
-            audio = build_audio(n, total, reveal_at, pops, end_pops, tmp)
+            audio = build_audio(n, total, reveal_at, pops, end_pops, tmp, vo)
             enc = subprocess.Popen(
                 ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                  "-r", str(fps), "-i", "-", "-i", audio, "-map", "0:v", "-map", "1:a",
@@ -287,10 +334,11 @@ def main():
                 mq.put(c, badges[secs(t)], W / 2, 200)
                 mq.put(c, mq.pop(hint_tags[hi], ht, 0.14, 1.6), W / 2, 420)
                 ws = hint_words[hi]
-                step = (HINT - 0.5) / len(ws)
-                wi = min(len(ws) - 1, int(max(0, ht - 0.3) / step))
-                if ht >= 0.3:
-                    mq.put(c, mq.pop(ws[wi], ht - 0.3 - wi * step, 0.1, 1.4), W / 2, 1330)
+                w0, w1 = hint_win[hi]
+                step = max(0.15, (w1 - w0) / len(ws))
+                wi = min(len(ws) - 1, int(max(0, ht - w0) / step))
+                if ht >= w0:
+                    mq.put(c, mq.pop(ws[wi], ht - w0 - wi * step, 0.1, 1.4), W / 2, 1330)
             elif t < end_at:
                 rt = t - reveal_at
                 z = 1.0 + 0.03 * rt
