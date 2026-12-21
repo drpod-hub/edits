@@ -44,6 +44,7 @@ python3 make_worst.py       # -> output/worst_kanye_bars.mp4
 |---|---|---|
 | `assets/audio/hold_my_liquor.mp3`, `assets/audio/guilt_trip.mp3` | song audio (lyric times are song timestamps) | silence |
 | `assets/clips/diet_coke.mp4` | Pusha T "Diet Coke" video (Kanye dancing); each bar's `clips` list cuts it into shots: `start`, `dur`, `x` = horizontal centre of the 9:16 window, `src_crop` trims the pillarbox | Yeezus-style disc pulsing to the beat |
+| any `.jpg`/`.png` as a cut in `clips` | a still photo becomes a 9:16 shot with a slow push-in (`push`, `x`, `zoom`) | — |
 | `assets/intro/kanye.png` | transparent cut-out shown under the intro title (`image_width` scales it) | Yeezus-style disc |
 | `assets/stickers/kanye_blue_wig.png` | cut-out that pops in on "Chewbacca" (any line can take a `sticker`) | skipped |
 | `assets/intro/paper.jpg` | crumpled-paper texture | procedural paper |

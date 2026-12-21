@@ -224,6 +224,33 @@ def envelope(path, start, dur, fps):
     return np.concatenate([e, np.zeros(4)])
 
 
+IMAGE_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+class PhotoReader:
+    """A still photo as a cut: cover-cropped to 9:16 with a slow push-in (Ken Burns)."""
+
+    def __init__(self, path, dur, fps, zoom=1.0, x=0.5, push=0.12):
+        img = Image.open(path).convert("RGB")
+        k = max(W / img.width, H / img.height) * zoom * (1 + push)
+        self.img = img.resize((math.ceil(img.width * k), math.ceil(img.height * k)), Image.LANCZOS)
+        self.frames, self.fps, self.x, self.push, self.n = max(1, int(dur * fps)), fps, x, push, 0
+
+    def next(self):
+        p = min(1.0, self.n / self.frames)
+        self.n += 1
+        # crop window shrinks from the whole (oversized) photo to exactly 1/(1+push) of it
+        f = (1 + self.push) / (1 + self.push * p)
+        cw, ch = W * f, H * f
+        cx = max(cw / 2, min(self.img.width - cw / 2, self.x * self.img.width))
+        cy = self.img.height / 2
+        box = (cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2)
+        return self.img.resize((W, H), Image.BICUBIC, box=box).convert("RGBA")
+
+    def close(self):
+        pass
+
+
 class ClipReader:
     """Streams a clip as 1080x1920 RGB frames (cover-cropped to 9:16).
 
@@ -392,8 +419,12 @@ class Segment:
             self.close()
             self.cut_i += 1
             c = self.cuts[self.cut_i]
-            self.reader = ClipReader(c["path"], c.get("start", 0), c.get("dur", self.dur), self.fps,
-                                     c.get("zoom", 1.0), c.get("x", 0.5), self.s.get("src_crop"))
+            if c["path"].lower().endswith(IMAGE_EXTS):
+                self.reader = PhotoReader(c["path"], c.get("dur", self.dur), self.fps,
+                                          c.get("zoom", 1.0), c.get("x", 0.5), c.get("push", 0.12))
+            else:
+                self.reader = ClipReader(c["path"], c.get("start", 0), c.get("dur", self.dur), self.fps,
+                                         c.get("zoom", 1.0), c.get("x", 0.5), self.s.get("src_crop"))
             t0 += c.get("dur", self.dur)
         return self.reader.next()
 
