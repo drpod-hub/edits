@@ -1,0 +1,69 @@
+{
+  "source": "quiz_short/source.mp4",
+  "fps": 30,
+  "plate": 386.0,
+  "plate_extra": [
+    28.2,
+    84.5,
+    283.8,
+    357.5
+  ],
+  "title": "GUESS THE BRAWLER",
+  "outro": "how many did you get? 👇",
+  "output": "output/guess_the_brawler_zoom.mp4",
+  "subtitle": "zoom mode 🔍",
+  "hook": "too close? get all 5",
+  "seed": 12,
+  "rounds": [
+    {
+      "src": 108.6,
+      "hint": "zoom",
+      "zx": 0.2,
+      "zy": 0.55,
+      "zoom_from": 7.5,
+      "zoom_to": 4.2,
+      "answer": "GUS",
+      "say": "start easy"
+    },
+    {
+      "src": 73.5,
+      "hint": "zoom",
+      "zx": 0.5,
+      "zy": 0.5,
+      "zoom_from": 8.0,
+      "zoom_to": 4.5,
+      "answer": "KIT",
+      "say": "what is that 💀"
+    },
+    {
+      "src": 233.6,
+      "hint": "zoom",
+      "zx": 0.86,
+      "zy": 0.49,
+      "zoom_from": 8.0,
+      "zoom_to": 4.5,
+      "answer": "CHESTER",
+      "say": "you've seen this"
+    },
+    {
+      "src": 296.5,
+      "hint": "zoom",
+      "zx": 0.35,
+      "zy": 0.53,
+      "zoom_from": 8.0,
+      "zoom_to": 4.5,
+      "answer": "MR. P",
+      "say": "fancy..."
+    },
+    {
+      "src": 308.6,
+      "hint": "zoom",
+      "zx": 0.55,
+      "zy": 0.17,
+      "zoom_from": 8.0,
+      "zoom_to": 4.5,
+      "answer": "MICO",
+      "say": "last one 👀"
+    }
+  ]
+}

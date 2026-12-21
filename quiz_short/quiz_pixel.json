@@ -1,0 +1,59 @@
+{
+  "source": "quiz_short/source.mp4",
+  "fps": 30,
+  "plate": 386.0,
+  "plate_extra": [
+    28.2,
+    84.5,
+    283.8,
+    357.5
+  ],
+  "title": "GUESS THE BRAWLER",
+  "outro": "how many did you get? 👇",
+  "output": "output/guess_the_brawler_pixel.mp4",
+  "subtitle": "pixel mode 🤔",
+  "hook": "pixels only. get all 5?",
+  "seed": 13,
+  "rounds": [
+    {
+      "src": 96.5,
+      "hint": "pixel",
+      "blocks": 8,
+      "blocks_gain": 4,
+      "answer": "PIPER",
+      "say": "warm up"
+    },
+    {
+      "src": 120.5,
+      "hint": "pixel",
+      "blocks": 7,
+      "blocks_gain": 4,
+      "answer": "ROSA",
+      "say": "green hands hmm"
+    },
+    {
+      "src": 50.5,
+      "hint": "pixel",
+      "blocks": 7,
+      "blocks_gain": 3,
+      "answer": "GRIFF",
+      "say": "bet you miss this one"
+    },
+    {
+      "src": 246.5,
+      "hint": "pixel_silhouette",
+      "blocks": 10,
+      "blocks_gain": 4,
+      "answer": "BROCK",
+      "say": "no colors now 💀"
+    },
+    {
+      "src": 345.5,
+      "hint": "pixel",
+      "blocks": 6,
+      "blocks_gain": 3,
+      "answer": "ASH",
+      "say": "last one, don't choke"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "source": "quiz_short/source.mp4",
+  "fps": 30,
+  "plate": 386.0,
+  "plate_extra": [
+    28.2,
+    84.5,
+    283.8,
+    357.5
+  ],
+  "title": "GUESS THE BRAWLER",
+  "outro": "how many did you get? 👇",
+  "output": "output/guess_the_brawler_shadow.mp4",
+  "subtitle": "shadow mode 💀",
+  "hook": "only shadows. get all 6?",
+  "seed": 11,
+  "rounds": [
+    {
+      "src": 17.5,
+      "hint": "silhouette",
+      "answer": "COLT",
+      "say": "free one"
+    },
+    {
+      "src": 61.5,
+      "hint": "silhouette",
+      "answer": "EDGAR",
+      "say": "scarf guy"
+    },
+    {
+      "src": 221.5,
+      "hint": "silhouette",
+      "answer": "CROW",
+      "say": "og players know"
+    },
+    {
+      "src": 258.6,
+      "hint": "silhouette",
+      "answer": "SPIKE",
+      "say": "this shape tho"
+    },
+    {
+      "src": 158.6,
+      "hint": "silhouette",
+      "cut_below": 0.74,
+      "answer": "MORTIS",
+      "say": "mains will cry 😭"
+    },
+    {
+      "src": 370.5,
+      "hint": "silhouette",
+      "answer": "NITA",
+      "say": "last one, easy... right?"
+    }
+  ]
+}
