@@ -1,0 +1,19 @@
+{
+  "source": "quiz_short/source2.mp4",
+  "output": "output/guess_the_card_pekka.mp4",
+  "fps": 30,
+  "frame": 60.5,
+  "crop": [138, 150, 282, 406],
+  "title": "GUESS THE CARD",
+  "subtitle": "clash royale edition 🔥",
+  "hook": "how many hints do you need?",
+  "hints": [
+    "costs 7 elixir",
+    "only attacks ground",
+    "has a little brother 👀",
+    "loves butterflies 🦋",
+    "big sword, full armor"
+  ],
+  "answer": "P.E.K.K.A",
+  "outro": "which hint did you get it on? 👇"
+}

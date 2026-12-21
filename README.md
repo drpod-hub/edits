@@ -77,3 +77,7 @@ python auto_short.py video.mp4 --titulo "O COELHO *SE VINGOU*" --gancho "ESPERA 
 ```bash
 python3 quiz_short/make_quiz.py quiz_short/quiz.json --source path/to/video.mp4   # -> output/guess_the_brawler_hard.mp4
 ```
+
+### Guess-the-card (one answer, N hints)
+
+`quiz_short/card_quiz.py` takes one frame of the answer, crops it to 9:16 around the troop and shows it heavily pixelated, a little sharper with every hint, then the clean frame and the name. Hints are our own text in the same caption style. Example: `python3 quiz_short/card_quiz.py quiz_short/card_pekka.json --source path/to/video.mp4`.

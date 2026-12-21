@@ -216,7 +216,7 @@ def hidden(ch, rnd, p):
 CAPTION_FONT = os.path.join(ROOT, "fonts", "TikTokSans.ttf")
 EMOJI = os.path.join(HERE, "emoji")
 EMOJI_CODES = {"💀": "1f480", "👇": "1f447", "👀": "1f440", "🤔": "1f914", "😭": "1f62d",
-               "🔥": "1f525", "😳": "1f633", "🤯": "1f92f", "🔍": "1f50d"}
+               "🔥": "1f525", "😳": "1f633", "🤯": "1f92f", "🔍": "1f50d", "🦋": "1f98b"}
 
 
 def background(plate):
