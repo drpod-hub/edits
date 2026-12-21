@@ -1,0 +1,111 @@
+{
+  "output": "output/popular_vs_best_part8.mp4",
+  "fps": 30,
+  "segment_seconds": 5.5,
+  "handle": "",
+  "title_line1": [
+    "Popular",
+    " vs ",
+    "Best"
+  ],
+  "title_line2": "Songs of Iconic Rap Albums",
+  "subtitle": "(in my opinion/part 8)",
+  "albums": [
+    {
+      "title": "GNX",
+      "artist": "Kendrick Lamar",
+      "cover": "assets/covers/gnx.jpg",
+      "placeholder_color": "#1a1a1a",
+      "popular": {
+        "song": "luther",
+        "rating": "9.7/10",
+        "color": "#ff1a4b",
+        "clip": "assets/clips/luther.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/luther.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "reincarnated",
+        "rating": "10/10",
+        "color": "#ff9a1f",
+        "clip": "assets/clips/reincarnated.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/reincarnated.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "CHROMAKOPIA",
+      "artist": "Tyler, The Creator",
+      "cover": "assets/covers/chromakopia.jpg",
+      "placeholder_color": "#3d4a2a",
+      "popular": {
+        "song": "Sticky",
+        "rating": "9.5/10",
+        "color": "#1fa0ff",
+        "clip": "assets/clips/sticky.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/sticky.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "St. Chroma",
+        "rating": "9.8/10",
+        "color": "#f6d36b",
+        "clip": "assets/clips/st_chroma.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/st_chroma.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "Let God Sort Em Out",
+      "artist": "Clipse",
+      "cover": "assets/covers/lgseo.jpg",
+      "placeholder_color": "#2a2a2a",
+      "popular": {
+        "song": "Chains & Whips",
+        "rating": "9.6/10",
+        "color": "#8ee36a",
+        "clip": "assets/clips/chains_and_whips.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/chains_and_whips.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "Ace Trumpets",
+        "rating": "9.9/10",
+        "color": "#9ce0d0",
+        "clip": "assets/clips/ace_trumpets.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/ace_trumpets.mp4",
+        "audio_start": 0
+      }
+    },
+    {
+      "title": "$ome $exy $ongs 4 U",
+      "artist": "PARTYNEXTDOOR & Drake",
+      "cover": "assets/covers/sss4u.jpg",
+      "placeholder_color": "#6a2a4a",
+      "popular": {
+        "song": "NOKIA",
+        "rating": "9.4/10",
+        "color": "#b9a6ff",
+        "clip": "assets/clips/nokia.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/nokia.mp4",
+        "audio_start": 0
+      },
+      "best": {
+        "song": "TBD",
+        "rating": "?/10",
+        "color": "#ff9ec4",
+        "clip": "assets/clips/sss4u_best.mp4",
+        "clip_start": 0,
+        "audio": "assets/clips/sss4u_best.mp4",
+        "audio_start": 0
+      }
+    }
+  ]
+}

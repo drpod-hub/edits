@@ -1,0 +1,85 @@
+{
+  "output": "output/kendrick_review.mp4",
+  "fps": 30,
+  "segment_seconds": 7.5,
+  "rating_delay": 4.0,
+  "title": "KENDRICK LAMAR REVIEW",
+  "rating": "97/100",
+  "items": [
+    {
+      "label": "BIGGEST",
+      "song": "HUMBLE.",
+      "streams": "TBD",
+      "clip": "assets/clips/ken_humble.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_humble.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "SMALLEST",
+      "song": "TBD",
+      "streams": "TBD",
+      "clip": "assets/clips/ken_smallest.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_smallest.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "BEST",
+      "song": "Sing About Me, I'm Dying of Thirst",
+      "streams": "TBD",
+      "clip": "assets/clips/ken_sing_about_me.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_sing_about_me.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "WORST",
+      "song": "TBD",
+      "streams": "TBD",
+      "clip": "assets/clips/ken_worst.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_worst.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "UNDERRATED",
+      "song": "DUCKWORTH.",
+      "streams": "TBD",
+      "clip": "assets/clips/ken_duckworth.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_duckworth.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "OVERRATED",
+      "song": "luther",
+      "streams": "TBD",
+      "clip": "assets/clips/luther.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/luther.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "BEST FEATURE",
+      "song": "Like That",
+      "streams": "TBD",
+      "clip": "",
+      "clip_start": 148.4,
+      "audio": "assets/clips/like_that.mp4",
+      "audio_start": 148.4,
+      "cover": "assets/covers/wdty.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
+    },
+    {
+      "label": "BEST ALBUM",
+      "song": "good kid, m.A.A.d city",
+      "streams": "",
+      "clip": "assets/clips/ken_gkmc.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/ken_gkmc.mp4",
+      "audio_start": 0
+    }
+  ]
+}

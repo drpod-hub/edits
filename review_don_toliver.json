@@ -1,0 +1,82 @@
+{
+  "output": "output/don_toliver_review.mp4",
+  "fps": 30,
+  "segment_seconds": 7.5,
+  "rating_delay": 4.0,
+  "title": "DON TOLIVER REVIEW",
+  "rating": "88/100",
+  "items": [
+    {
+      "label": "BIGGEST",
+      "song": "No Idea",
+      "streams": "TBD",
+      "clip": "assets/clips/don_no_idea.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_no_idea.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "SMALLEST",
+      "song": "TBD",
+      "streams": "TBD",
+      "clip": "assets/clips/don_smallest.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_smallest.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "BEST",
+      "song": "After Party",
+      "streams": "TBD",
+      "clip": "assets/clips/don_after_party.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_after_party.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "WORST",
+      "song": "TBD",
+      "streams": "TBD",
+      "clip": "assets/clips/don_worst.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_worst.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "UNDERRATED",
+      "song": "Rosary",
+      "streams": "TBD",
+      "clip": "assets/clips/octane_best.mp4",
+      "clip_start": 21.2,
+      "audio": "assets/clips/octane_best.mp4",
+      "audio_start": 21.2
+    },
+    {
+      "label": "OVERRATED",
+      "song": "Tiramisu",
+      "streams": "TBD",
+      "clip": "assets/clips/don_tiramisu.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_tiramisu.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "BEST FEATURE",
+      "song": "CAN'T SAY",
+      "streams": "TBD",
+      "clip": "assets/clips/don_cant_say.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/don_cant_say.mp4",
+      "audio_start": 0
+    },
+    {
+      "label": "BEST ALBUM",
+      "song": "OCTANE",
+      "streams": "",
+      "clip": "assets/clips/octane_popular.mp4",
+      "clip_start": 7.4,
+      "audio": "assets/clips/octane_popular.mp4",
+      "audio_start": 7.4
+    }
+  ]
+}
