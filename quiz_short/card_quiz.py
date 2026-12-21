@@ -32,9 +32,9 @@ GREEN = (92, 230, 60)
 RED = (255, 60, 60)
 
 
-def checker_bg(c1, c2, tile=96):
+def checker_bg(c1, c2, tile=96, h=H):
     """Diamond checker, like the game's menus."""
-    yy, xx = np.mgrid[0:H, 0:W]
+    yy, xx = np.mgrid[0:h, 0:W]
     u, v = (xx + yy) // tile, (xx - yy) // tile
     m = ((u + v) % 2 == 0)[..., None]
     return Image.fromarray(np.where(m, np.array(c1), np.array(c2)).astype(np.uint8)).convert("RGBA")
@@ -82,11 +82,18 @@ def timer_badge(n, r=92):
     gl = Image.new("RGBA", img.size, (255, 255, 255, 0)); gl.putalpha(glow)
     img.alpha_composite(gl)
     d = ImageDraw.Draw(img)
-    d.ellipse([40, 40, 40 + 2 * r, 40 + 2 * r], fill=(12, 12, 14))
-    f = ImageFont.truetype(mq.CAPTION_FONT, int(r * 1.05))
-    f.set_variation_by_axes([36, 100, 800, 0])
+    d.ellipse([40, 40, 40 + 2 * r, 40 + 2 * r], fill=(40, 44, 54))
+    rw = max(3, r // 18)
+    d.ellipse([40 + rw, 40 + rw, 40 + 2 * r - rw, 40 + 2 * r - rw], fill=(8, 8, 10))
+    f = ImageFont.truetype(mq.CAPTION_FONT, int(r * 1.0))
+    f.set_variation_by_axes([36, 100, 700, 0])
     s = f"{n:02d}"
-    d.text((40 + r, 40 + r + 4), s, font=f, fill=(255, 255, 255), anchor="mm")
+    txt = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(txt).text((40 + r, 40 + r + 2), s, font=f, fill=(255, 255, 255), anchor="mm")
+    halo = Image.new("RGBA", img.size, (255, 255, 255, 0))
+    halo.putalpha(txt.getchannel("A").filter(ImageFilter.GaussianBlur(max(4, r // 14))).point(lambda v: min(255, v * 2)))
+    img.alpha_composite(halo)
+    img.alpha_composite(txt)
     return img
 
 
@@ -207,34 +214,34 @@ def main():
     total = end_at + OUTRO
     print(f"{n} hints, {total:.1f}s")
 
-    # intro: words land one after another, then the timer
-    blue = checker_bg((28, 84, 214), (36, 98, 232))
+    # intro, two screens like the reference: "Guess The" + logo + mystery card, then "In" + timer + emote
+    A = os.path.join(mq.HERE, "assets")
+    def asset(name, w):
+        im = Image.open(os.path.join(A, name)).convert("RGBA")
+        return im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
+    blue_tall = checker_bg((22, 78, 190), (30, 92, 210), 120, 2 * H)
     lines = [speed_lines(s) for s in range(4)]
-    w_guess = mq.text("GUESS", 150, GREEN)
-    w_the = mq.text("THE", 150)
-    w_card = mq.text(cfg.get("what", "CARD"), 210, mq.YELLOW, tilt=-3)
-    w_game = mq.caption(cfg.get("subtitle", "clash royale edition"), 54)
-    w_in = mq.text("IN", 120)
-    qcard = mystery_card()
-    pops = [0.05, 0.35, 0.65, 0.95, 1.3, 1.6]
-    secs = lambda t: max(1, math.ceil(reveal_at - t))  # noqa: E731
-    badges = {v: timer_badge(v) for v in range(1, int(reveal_at) + 3)}
+    w_guess = mq.text("Guess", 150, GREEN)
+    w_the = mq.text("The", 150)
+    logo = asset("cr_logo.png", 900)
+    qcard = asset("card_back.png", 430)
+    w_in = mq.text("In", 150)
+    emote = asset("king_emote.png", 420)
+    pops = [0.05, 0.25, 0.5, 0.8, 1.42, 1.55, 1.8]
+    SCROLL0, SCROLL1 = 1.18, 1.38
+    secs = lambda t: max(0, round(reveal_at - t))  # noqa: E731
+    big_badges = {v: timer_badge(v, 240) for v in range(0, int(reveal_at) + 3)}
+    badges = {v: timer_badge(v, 95) for v in range(0, int(reveal_at) + 3)}
 
-    hint_tags = [mq.text(f"HINT #{i + 1}", 120) for i in range(n)]
-    hint_caps = [mq.caption(h, 66) for h in hints]
-    name = mq.text(cfg["answer"], 150, mq.YELLOW)
+    hint_tags = [mq.text(f"Hint #{i + 1}", 130) for i in range(n)]
+    hint_words = [[mq.text(wd, 140) for wd in h.split()] for h in hints]
+    name = mq.text(cfg["answer"], 150)
 
-    # end card: glowing gold, the answer floating in a card frame, words one at a time
-    gold = gold_bg()
-    framed = card_frame(shot, 560)
-    glow = Image.new("L", (900, 900), 0)
-    ImageDraw.Draw(glow).ellipse([150, 150, 750, 750], fill=210)
-    glow = glow.filter(ImageFilter.GaussianBlur(110))
-    halo = Image.new("RGBA", glow.size, (255, 255, 230, 0)); halo.putalpha(glow)
-    think = Image.open(os.path.join(mq.EMOJI, "1f914.png")).convert("RGBA").resize((240, 240), Image.LANCZOS)
-    stars = star(70)
-    words = cfg.get("end_words", ["SUBSCRIBE", "FOR", "PART", "2"])
-    wimgs = [mq.text(wd, 170, RED if i == 0 else mq.WHITE) for i, wd in enumerate(words)]
+    # end: the game's chest screen, words one at a time
+    gold = Image.open(os.path.join(A, "end_chest.png")).convert("RGB").resize((W, H), Image.LANCZOS)
+    gold = gold.filter(ImageFilter.UnsharpMask(2, 60, 2)).convert("RGBA")
+    words = cfg.get("end_words", ["subscribe", "for", "part", "2"])
+    wimgs = [mq.text(wd, 150, RED if i == 0 else mq.WHITE) for i, wd in enumerate(words)]
     wstep = (OUTRO - 0.4) / len(words)
     end_pops = [end_at + 0.1 + i * wstep for i in range(len(words))]
 
@@ -254,26 +261,36 @@ def main():
                 continue
             t = f / fps
             if t < INTRO:
-                c = blue.copy()
+                k = min(1, max(0, (t - SCROLL0) / (SCROLL1 - SCROLL0)))
+                k = k * k * (3 - 2 * k)
+                off = -int(H * k)
+                c = blue_tall.crop((0, -off, W, -off + H))
                 c.alpha_composite(lines[(f // 3) % len(lines)])
-                gw = w_guess.width + w_the.width - 30
-                mq.put(c, mq.pop(w_guess, t - pops[0], 0.16, 1.6), W / 2 - gw / 2 + w_guess.width / 2, 250)
-                mq.put(c, mq.pop(w_the, t - pops[1], 0.16, 1.6), W / 2 + gw / 2 - w_the.width / 2, 250)
-                mq.put(c, mq.pop(w_card, t - pops[2], 0.18, 1.8), W / 2, 450)
-                mq.put(c, mq.pop(w_game, t - pops[2] - 0.1, 0.16, 1.4), W / 2, 590)
-                bob = 10 * math.sin(2 * math.pi * 1.2 * t)
-                mq.put(c, mq.pop(qcard.rotate(-6 + 3 * math.sin(t * 5), resample=Image.BICUBIC, expand=True),
-                                 t - pops[3], 0.2, 1.8), W / 2, 880 + bob)
-                mq.put(c, mq.pop(w_in, t - pops[4], 0.14, 1.6), W / 2, 1210)
-                mq.put(c, mq.pop(badges[secs(t)], t - pops[5], 0.16, 1.5), W / 2, 1440)
-                mq.put(c, mq.pop(think, t - pops[5] - 0.2, 0.2, 1.8), W / 2, 1720 + 12 * math.sin(2 * math.pi * 1.4 * t))
+                if off > -H:
+                    gw = w_guess.width + w_the.width - 10
+                    mq.put(c, mq.pop(w_guess, t - pops[0], 0.14, 1.6), W / 2 - gw / 2 + w_guess.width / 2, 330 + off)
+                    mq.put(c, mq.pop(w_the, t - pops[1], 0.14, 1.6), W / 2 + gw / 2 - w_the.width / 2, 330 + off)
+                    mq.put(c, mq.pop(logo, t - pops[2], 0.18, 1.5), W / 2, 700 + off)
+                    if t >= pops[3]:  # card slides in from the right
+                        p = min(1, (t - pops[3]) / 0.2)
+                        p = 1 - (1 - p) ** 3
+                        mq.put(c, qcard, W / 2 + (1 - p) * 700, 1260 + off)
+                if off < 0:
+                    o2 = off + H
+                    mq.put(c, mq.pop(w_in, t - pops[4], 0.14, 1.6), W / 2, 380 + o2)
+                    mq.put(c, mq.pop(big_badges[secs(t)], t - pops[5], 0.16, 1.4), W / 2, 920 + o2)
+                    mq.put(c, mq.pop(emote, t - pops[6], 0.18, 1.6), W / 2, 1520 + o2)
             elif t < reveal_at:
                 hi = min(n - 1, int((t - INTRO) // HINT))
                 ht = t - INTRO - hi * HINT
                 c = pix[hi].copy()
-                mq.put(c, badges[secs(t)], W / 2, 210)
-                mq.put(c, mq.pop(hint_tags[hi], ht, 0.16, 1.6), W / 2, 430)
-                mq.put(c, mq.pop(hint_caps[hi], ht - 0.15, 0.14, 1.3), W / 2, 1560)
+                mq.put(c, badges[secs(t)], W / 2, 200)
+                mq.put(c, mq.pop(hint_tags[hi], ht, 0.14, 1.6), W / 2, 420)
+                ws = hint_words[hi]
+                step = (HINT - 0.5) / len(ws)
+                wi = min(len(ws) - 1, int(max(0, ht - 0.3) / step))
+                if ht >= 0.3:
+                    mq.put(c, mq.pop(ws[wi], ht - 0.3 - wi * step, 0.1, 1.4), W / 2, 1330)
             elif t < end_at:
                 rt = t - reveal_at
                 z = 1.0 + 0.03 * rt
@@ -283,16 +300,13 @@ def main():
                 mq.put(c, mq.pop(name, rt, 0.2, 1.8), W / 2, 1540)
             else:
                 et = t - end_at
-                c = gold.copy()
-                for i, (sx, sy) in enumerate([(-90, 250), (90, 250), (-180, 330), (0, 320), (180, 330)]):
-                    tw = 0.75 + 0.25 * math.sin(2 * math.pi * 1.5 * et + i)
-                    st = stars.resize((int(70 * tw), int(70 * tw)))
-                    mq.put(c, mq.pop(st, et - 0.05 * i, 0.15, 2), W / 2 + sx, sy)
-                mq.put(c, halo, W / 2, 860)
-                mq.put(c, mq.pop(framed, et, 0.22, 0.6), W / 2, 860 + 22 * math.sin(2 * math.pi * 0.8 * et))
-                wi = max(i for i in range(len(words)) if end_pops[i] - end_at <= et) if et >= end_pops[0] - end_at else None
-                if wi is not None:
-                    mq.put(c, mq.pop(wimgs[wi], et - (end_pops[wi] - end_at), 0.12, 1.5), W / 2, 1420)
+                z = 1.0 + 0.02 * et
+                big = gold.resize((int(W * z), int(H * z)), Image.BICUBIC)
+                ox, oy = (big.width - W) // 2, (big.height - H) // 2
+                c = big.crop((ox, oy, ox + W, oy + H))
+                if et >= end_pops[0] - end_at:
+                    wi = max(i for i in range(len(words)) if end_pops[i] - end_at <= et)
+                    mq.put(c, mq.pop(wimgs[wi], et - (end_pops[wi] - end_at), 0.1, 1.4), W / 2, 1310)
             if stills:
                 c.convert("RGB").save(os.path.join(os.environ.get("QUIZ_STILLS_DIR", "."), f"still_{f:04d}.png"))
                 continue
