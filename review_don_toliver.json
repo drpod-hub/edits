@@ -10,37 +10,37 @@
       "label": "BIGGEST",
       "song": "No Idea",
       "streams": "",
-      "clip": "assets/clips/don_no_idea.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_no_idea.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_no_idea.m4a",
+      "audio_start": 15.4
     },
     {
       "label": "BEST INTRO",
       "song": "E85",
       "streams": "",
-      "clip": "assets/clips/don_e85.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_e85.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_e85.m4a",
+      "audio_start": 43.65
     },
     {
       "label": "BEST",
       "song": "After Party",
       "streams": "",
-      "clip": "assets/clips/don_after_party.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_after_party.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_after_party.m4a",
+      "audio_start": 26.15
     },
     {
       "label": "WORST",
       "song": "Private Landing",
       "streams": "",
-      "clip": "assets/clips/don_private_landing.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_private_landing.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_private_landing.m4a",
+      "audio_start": 55.65
     },
     {
       "label": "UNDERRATED",
@@ -55,19 +55,19 @@
       "label": "OVERRATED",
       "song": "Tiramisu",
       "streams": "",
-      "clip": "assets/clips/don_tiramisu.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_tiramisu.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_tiramisu.m4a",
+      "audio_start": 11.7
     },
     {
       "label": "BEST FEATURE",
       "song": "CAN'T SAY",
       "streams": "",
-      "clip": "assets/clips/don_cant_say.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/don_cant_say.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/don_cant_say.m4a",
+      "audio_start": 42.4
     },
     {
       "label": "BEST ALBUM",

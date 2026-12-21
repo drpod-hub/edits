@@ -10,46 +10,46 @@
       "label": "BIGGEST",
       "song": "HUMBLE.",
       "streams": "",
-      "clip": "assets/clips/ken_humble.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_humble.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_humble.m4a",
+      "audio_start": 13.9
     },
     {
       "label": "BEST INTRO",
       "song": "Wesley's Theory",
       "streams": "",
-      "clip": "assets/clips/ken_wesleys_theory.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_wesleys_theory.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_wesleys_theory.m4a",
+      "audio_start": 45.4
     },
     {
       "label": "BEST",
       "song": "Sing About Me, I'm Dying of Thirst",
       "streams": "",
-      "clip": "assets/clips/ken_sing_about_me.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_sing_about_me.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_sing_about_me.m4a",
+      "audio_start": 0.5
     },
     {
       "label": "WORST",
       "song": "LOVE.",
       "streams": "",
-      "clip": "assets/clips/ken_love.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_love.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_love.m4a",
+      "audio_start": 22.9
     },
     {
       "label": "UNDERRATED",
       "song": "DUCKWORTH.",
       "streams": "",
-      "clip": "assets/clips/ken_duckworth.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_duckworth.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_duckworth.m4a",
+      "audio_start": 21.4
     },
     {
       "label": "OVERRATED",
@@ -76,10 +76,10 @@
       "label": "BEST ALBUM",
       "song": "good kid, m.A.A.d city",
       "streams": "",
-      "clip": "assets/clips/ken_gkmc.mp4",
+      "clip": "",
       "clip_start": 0,
-      "audio": "assets/clips/ken_gkmc.mp4",
-      "audio_start": 0
+      "audio": "assets/audio/ken_gkmc.m4a",
+      "audio_start": 26.15
     }
   ]
 }
