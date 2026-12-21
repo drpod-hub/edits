@@ -9,25 +9,25 @@
     {
       "label": "BIGGEST",
       "song": "No Idea",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/don_no_idea.mp4",
       "clip_start": 0,
       "audio": "assets/clips/don_no_idea.mp4",
       "audio_start": 0
     },
     {
-      "label": "SMALLEST",
-      "song": "TBD",
-      "streams": "TBD",
-      "clip": "assets/clips/don_smallest.mp4",
+      "label": "BEST INTRO",
+      "song": "E85",
+      "streams": "",
+      "clip": "assets/clips/don_e85.mp4",
       "clip_start": 0,
-      "audio": "assets/clips/don_smallest.mp4",
+      "audio": "assets/clips/don_e85.mp4",
       "audio_start": 0
     },
     {
       "label": "BEST",
       "song": "After Party",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/don_after_party.mp4",
       "clip_start": 0,
       "audio": "assets/clips/don_after_party.mp4",
@@ -35,17 +35,17 @@
     },
     {
       "label": "WORST",
-      "song": "TBD",
-      "streams": "TBD",
-      "clip": "assets/clips/don_worst.mp4",
+      "song": "Private Landing",
+      "streams": "",
+      "clip": "assets/clips/don_private_landing.mp4",
       "clip_start": 0,
-      "audio": "assets/clips/don_worst.mp4",
+      "audio": "assets/clips/don_private_landing.mp4",
       "audio_start": 0
     },
     {
       "label": "UNDERRATED",
       "song": "Rosary",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/octane_best.mp4",
       "clip_start": 21.2,
       "audio": "assets/clips/octane_best.mp4",
@@ -54,7 +54,7 @@
     {
       "label": "OVERRATED",
       "song": "Tiramisu",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/don_tiramisu.mp4",
       "clip_start": 0,
       "audio": "assets/clips/don_tiramisu.mp4",
@@ -63,7 +63,7 @@
     {
       "label": "BEST FEATURE",
       "song": "CAN'T SAY",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/don_cant_say.mp4",
       "clip_start": 0,
       "audio": "assets/clips/don_cant_say.mp4",

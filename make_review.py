@@ -97,7 +97,8 @@ class ReviewOverlay:
         label_font = anton(64)
         song_font, streams_font = lilita(48), lilita(45)
         self.slots = []  # (x, cy, img, pad) for each answer, then the rating
-        rows = LABELS + ["ARTIST RATING"]
+        # a config item may rename its row (e.g. "BEST INTRO" in place of "SMALLEST")
+        rows = [it.get("label", d) for it, d in zip(cfg["items"], LABELS)] + ["ARTIST RATING"]
         for i, label in enumerate(rows):
             cy = ROW_TOP + i * ROW_PITCH
             colour = RED if label == "ARTIST RATING" else WHITE

@@ -9,25 +9,25 @@
     {
       "label": "BIGGEST",
       "song": "HUMBLE.",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/ken_humble.mp4",
       "clip_start": 0,
       "audio": "assets/clips/ken_humble.mp4",
       "audio_start": 0
     },
     {
-      "label": "SMALLEST",
-      "song": "TBD",
-      "streams": "TBD",
-      "clip": "assets/clips/ken_smallest.mp4",
+      "label": "BEST INTRO",
+      "song": "Wesley's Theory",
+      "streams": "",
+      "clip": "assets/clips/ken_wesleys_theory.mp4",
       "clip_start": 0,
-      "audio": "assets/clips/ken_smallest.mp4",
+      "audio": "assets/clips/ken_wesleys_theory.mp4",
       "audio_start": 0
     },
     {
       "label": "BEST",
       "song": "Sing About Me, I'm Dying of Thirst",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/ken_sing_about_me.mp4",
       "clip_start": 0,
       "audio": "assets/clips/ken_sing_about_me.mp4",
@@ -35,17 +35,17 @@
     },
     {
       "label": "WORST",
-      "song": "TBD",
-      "streams": "TBD",
-      "clip": "assets/clips/ken_worst.mp4",
+      "song": "LOVE.",
+      "streams": "",
+      "clip": "assets/clips/ken_love.mp4",
       "clip_start": 0,
-      "audio": "assets/clips/ken_worst.mp4",
+      "audio": "assets/clips/ken_love.mp4",
       "audio_start": 0
     },
     {
       "label": "UNDERRATED",
       "song": "DUCKWORTH.",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/ken_duckworth.mp4",
       "clip_start": 0,
       "audio": "assets/clips/ken_duckworth.mp4",
@@ -54,7 +54,7 @@
     {
       "label": "OVERRATED",
       "song": "luther",
-      "streams": "TBD",
+      "streams": "",
       "clip": "assets/clips/luther.mp4",
       "clip_start": 0,
       "audio": "assets/clips/luther.mp4",
@@ -63,7 +63,7 @@
     {
       "label": "BEST FEATURE",
       "song": "Like That",
-      "streams": "TBD",
+      "streams": "",
       "clip": "",
       "clip_start": 148.4,
       "audio": "assets/clips/like_that.mp4",

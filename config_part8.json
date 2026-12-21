@@ -98,12 +98,12 @@
         "audio_start": 0
       },
       "best": {
-        "song": "TBD",
-        "rating": "?/10",
+        "song": "Moth Balls",
+        "rating": "9.6/10",
         "color": "#ff9ec4",
-        "clip": "assets/clips/sss4u_best.mp4",
+        "clip": "assets/clips/moth_balls.mp4",
         "clip_start": 0,
-        "audio": "assets/clips/sss4u_best.mp4",
+        "audio": "assets/clips/moth_balls.mp4",
         "audio_start": 0
       }
     }
