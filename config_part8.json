@@ -29,10 +29,10 @@
         "song": "reincarnated",
         "rating": "10/10",
         "color": "#ff9a1f",
-        "clip": "assets/clips/reincarnated.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/reincarnated.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/reincarnated.m4a",
+        "audio_start": 9.15
       }
     },
     {
