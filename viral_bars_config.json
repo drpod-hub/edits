@@ -1,0 +1,88 @@
+{
+  "output": "output/worst_viral_bars.mp4",
+  "fps": 30,
+  "fade_out": 0.25,
+  "intro": {
+    "title": "THE WORST",
+    "subtitle": "(VIRAL BARS)",
+    "words": [
+      "VIRAL BARS",
+      "I'VE",
+      "EVER",
+      "HEARD..."
+    ],
+    "audio": "assets/audio/crank_that.m4a",
+    "audio_start": 26.0,
+    "gain_db": -4
+  },
+  "segments": [
+    {
+      "artist": "Soulja Boy",
+      "year": "2007",
+      "song": "Crank That",
+      "tint": "#0d2238",
+      "audio": "assets/audio/crank_that.m4a",
+      "start": 32.1,
+      "end": 37.3,
+      "lines": [
+        {
+          "t": 32.4,
+          "text": "Watch me crank it"
+        },
+        {
+          "t": 33.2,
+          "text": "watch me roll"
+        },
+        {
+          "t": 34.1,
+          "text": "Watch me crank dat"
+        },
+        {
+          "t": 34.8,
+          "text": "Soulja Boy"
+        },
+        {
+          "t": 35.4,
+          "text": "then Superman that ho"
+        },
+        {
+          "t": 36.3,
+          "text": "UP, UP AND AWAY",
+          "note": true
+        }
+      ]
+    },
+    {
+      "artist": "Lil Pump",
+      "year": "2017",
+      "song": "Gucci Gang",
+      "tint": "#0f2b1c",
+      "audio": "assets/audio/gucci_gang.m4a",
+      "start": 19.0,
+      "end": 24.3,
+      "lines": [
+        {
+          "t": 19.3,
+          "text": "Gucci gang, Gucci gang"
+        },
+        {
+          "t": 20.3,
+          "text": "Gucci gang, Gucci gang"
+        },
+        {
+          "t": 21.3,
+          "text": "Gucci gang, Gucci gang"
+        },
+        {
+          "t": 22.3,
+          "text": "Gucci gang..."
+        },
+        {
+          "t": 23.2,
+          "text": "HE SAID IT 7 TIMES",
+          "note": true
+        }
+      ]
+    }
+  ]
+}

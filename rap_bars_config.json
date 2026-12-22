@@ -1,0 +1,120 @@
+{
+  "output": "output/worst_rap_bars.mp4",
+  "fps": 30,
+  "fade_out": 0.25,
+  "intro": {
+    "title": "THE WORST",
+    "subtitle": "(RAP BARS)",
+    "words": [
+      "RAP BARS",
+      "I'VE",
+      "EVER",
+      "HEARD..."
+    ],
+    "audio": "assets/audio/i_am_a_god.m4a",
+    "audio_start": 4.0,
+    "gain_db": -4
+  },
+  "segments": [
+    {
+      "artist": "Lil Wayne",
+      "year": "2010",
+      "song": "6 Foot 7 Foot",
+      "tint": "#1d2a12",
+      "audio": "assets/audio/6_foot_7_foot.m4a",
+      "start": 155.9,
+      "end": 162.0,
+      "lines": [
+        {
+          "t": 156.3,
+          "text": "Paper chaser,"
+        },
+        {
+          "t": 156.75,
+          "text": "tell that paper"
+        },
+        {
+          "t": 157.4,
+          "text": "Look, I'm right behind ya"
+        },
+        {
+          "t": 159.2,
+          "text": "Real G's move"
+        },
+        {
+          "t": 159.9,
+          "text": "in silence"
+        },
+        {
+          "t": 160.6,
+          "text": "like lasagna"
+        },
+        {
+          "t": 161.3,
+          "text": "THE G IS SILENT",
+          "note": true
+        }
+      ]
+    },
+    {
+      "artist": "2 Chainz",
+      "year": "2012",
+      "song": "Birthday Song",
+      "tint": "#2b1033",
+      "audio": "assets/audio/birthday_song.m4a",
+      "start": 36.6,
+      "end": 40.6,
+      "lines": [
+        {
+          "t": 37.0,
+          "text": "She got a big booty"
+        },
+        {
+          "t": 38.4,
+          "text": "so I call her"
+        },
+        {
+          "t": 39.0,
+          "text": "Big Booty"
+        },
+        {
+          "t": 39.7,
+          "text": "GENIUS NAMING",
+          "note": true
+        }
+      ]
+    },
+    {
+      "artist": "Kanye West",
+      "year": "2013",
+      "song": "I Am a God",
+      "tint": "#3a0d0d",
+      "audio": "assets/audio/i_am_a_god.m4a",
+      "start": 116.0,
+      "end": 120.95,
+      "lines": [
+        {
+          "t": 116.4,
+          "text": "In a French-ass"
+        },
+        {
+          "t": 116.95,
+          "text": "restaurant"
+        },
+        {
+          "t": 118.4,
+          "text": "Hurry up with my"
+        },
+        {
+          "t": 119.0,
+          "text": "damn croissants"
+        },
+        {
+          "t": 120.1,
+          "text": "HE WAS HUNGRY",
+          "note": true
+        }
+      ]
+    }
+  ]
+}

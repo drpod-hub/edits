@@ -1,0 +1,80 @@
+{
+  "output": "output/worst_kanye_bars_2.mp4",
+  "fps": 30,
+  "fade_out": 0.25,
+  "intro": {
+    "title": "THE WORST",
+    "subtitle": "(KANYE BARS) PT. 2",
+    "words": [
+      "KANYE BARS",
+      "I'VE",
+      "EVER",
+      "HEARD..."
+    ],
+    "audio": "assets/audio/lift_yourself.m4a",
+    "audio_start": 0.0,
+    "gain_db": -4
+  },
+  "segments": [
+    {
+      "artist": "Kanye West",
+      "year": "2018",
+      "song": "Lift Yourself",
+      "tint": "#3b2a0a",
+      "audio": "assets/audio/lift_yourself.m4a",
+      "start": 117.9,
+      "end": 124.0,
+      "lines": [
+        {
+          "t": 118.3,
+          "text": "Poopy-di scoop"
+        },
+        {
+          "t": 119.7,
+          "text": "Scoop-diddy-whoop"
+        },
+        {
+          "t": 121.2,
+          "text": "Whoop-di-scoop-di-poop"
+        },
+        {
+          "t": 123.0,
+          "text": "5 YEARS IN THE STUDIO",
+          "note": true
+        }
+      ]
+    },
+    {
+      "artist": "Kanye West",
+      "year": "2013",
+      "song": "I Am a God",
+      "tint": "#3a0d0d",
+      "audio": "assets/audio/i_am_a_god.m4a",
+      "start": 141.5,
+      "end": 146.1,
+      "lines": [
+        {
+          "t": 141.8,
+          "text": "I just talked"
+        },
+        {
+          "t": 142.5,
+          "text": "to Jesus"
+        },
+        {
+          "t": 143.8,
+          "text": "He said,"
+        },
+        {
+          "t": 144.4,
+          "text": "\"What up, Yeezus?\""
+        },
+        {
+          "t": 145.3,
+          "text": "FIRST NAME BASIS",
+          "note": true
+        }
+      ]
+    }
+  ]
+}
