@@ -1,0 +1,3 @@
+Game art (c) Supercell, used under Supercell's Fan Content Policy.
+cards/*.png      - card images from RoyaleAPI's cr-api-assets (github.com/RoyaleAPI/cr-api-assets).
+cr_logo.png, card_back.png, king_emote.png, end_chest.png - cut from in-game art seen in a reference video.

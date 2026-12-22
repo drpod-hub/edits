@@ -229,17 +229,43 @@ def main():
     out = os.path.join(mq.ROOT, cfg["output"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
 
-    x0, y0, x1, y1 = cfg["crop"]
-    shot = mq.grab(src, cfg["frame"]).crop((x0, y0, x1, y1))
-    clean = shot.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 90, 2)).convert("RGBA")
     hints = cfg["hints"]
     n = len(hints)
     cols = cfg.get("cols", [5, 7, 10, 14, 20])
     pix = []
-    for c in cols[:n]:
-        rows = round(c * shot.height / shot.width)
-        pix.append(shot.resize((c, rows), Image.BOX).resize((W, H), Image.NEAREST).convert("RGBA"))
+    if cfg.get("card_image"):
+        # card mode: the card itself, big, on the blue menu checker; the card gets pixelated
+        card = Image.open(os.path.join(mq.ROOT, cfg["card_image"])).convert("RGBA")
+        cw = cfg.get("card_width", 800)
+        card = card.resize((cw, int(card.height * cw / card.width)), Image.LANCZOS)
+        card = card.filter(ImageFilter.UnsharpMask(2, 70, 2))
+        base = checker_bg((22, 78, 190), (30, 92, 210), 120)
+        g = Image.new("L", (W, H), 0)
+        ImageDraw.Draw(g).ellipse([W / 2 - 520, 900 - 620, W / 2 + 520, 900 + 620], fill=150)
+        g = g.filter(ImageFilter.GaussianBlur(150))
+        halo = Image.new("RGBA", (W, H), (190, 225, 255, 0)); halo.putalpha(g)
+        base.alpha_composite(halo)
+        cy = cfg.get("card_y", 900)
 
+        def on_base(im):
+            c = base.copy()
+            mq.put(c, im, W / 2, cy)
+            return c
+        clean = on_base(card)
+        for col in cols[:n]:
+            rows = round(col * card.height / card.width)
+            sm = card.resize((col, rows), Image.BOX)
+            sm.putalpha(sm.getchannel("A").point(lambda v: 255 if v > 100 else 0))
+            pix.append(on_base(sm.resize(card.size, Image.NEAREST)))
+    else:
+        x0, y0, x1, y1 = cfg["crop"]
+        shot = mq.grab(src, cfg["frame"]).crop((x0, y0, x1, y1))
+        clean = shot.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(3, 90, 2)).convert("RGBA")
+        for c in cols[:n]:
+            rows = round(c * shot.height / shot.width)
+            pix.append(shot.resize((c, rows), Image.BOX).resize((W, H), Image.NEAREST).convert("RGBA"))
+
+    words_y = cfg.get("words_y", 1330)
     reveal_at = INTRO + n * HINT
     end_at = reveal_at + REVEAL
     total = end_at + OUTRO
@@ -338,14 +364,14 @@ def main():
                 step = max(0.15, (w1 - w0) / len(ws))
                 wi = min(len(ws) - 1, int(max(0, ht - w0) / step))
                 if ht >= w0:
-                    mq.put(c, mq.pop(ws[wi], ht - w0 - wi * step, 0.1, 1.4), W / 2, 1330)
+                    mq.put(c, mq.pop(ws[wi], ht - w0 - wi * step, 0.1, 1.4), W / 2, words_y)
             elif t < end_at:
                 rt = t - reveal_at
                 z = 1.0 + 0.03 * rt
                 big = clean.resize((int(W * z), int(H * z)), Image.BICUBIC)
                 ox, oy = (big.width - W) // 2, (big.height - H) // 2
                 c = big.crop((ox, oy, ox + W, oy + H))
-                mq.put(c, mq.pop(name, rt, 0.2, 1.8), W / 2, 1540)
+                mq.put(c, mq.pop(name, rt, 0.2, 1.8), W / 2, cfg.get("name_y", 1540))
             else:
                 et = t - end_at
                 z = 1.0 + 0.02 * et

@@ -1,0 +1,40 @@
+{
+  "source": "quiz_short/source2.mp4",
+  "output": "output/guess_the_card_hog_rider.mp4",
+  "fps": 30,
+  "title": "GUESS THE CARD",
+  "subtitle": "clash royale edition",
+  "hook": "how many hints do you need?",
+  "hints": [
+    "costs 4 elixir",
+    "only targets buildings",
+    "jumps over the river",
+    "very loud battle cry",
+    "rides a pig"
+  ],
+  "answer": "Hog Rider",
+  "outro": "which hint did you get it on? 👇",
+  "voice": "ryan",
+  "intro_line": "Guess the Clash Royale card!",
+  "hints_say": [
+    "it costs four elixir.",
+    "it only targets buildings.",
+    "it jumps over the river.",
+    "it has a very loud battle cry.",
+    "it rides a pig."
+  ],
+  "reveal_line": "It's the Hog Rider!",
+  "end_line": "Subscribe for part two!",
+  "card_image": "quiz_short/assets/cards/hog-rider.png",
+  "cols": [
+    4,
+    6,
+    9,
+    13,
+    19
+  ],
+  "card_width": 740,
+  "card_y": 960,
+  "words_y": 1620,
+  "name_y": 1620
+}
