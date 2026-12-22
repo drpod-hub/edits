@@ -13,7 +13,9 @@
     ],
     "audio": "assets/audio/i_am_a_god.m4a",
     "audio_start": 4.0,
-    "gain_db": -4
+    "gain_db": -4,
+    "image": "assets/intro/wayne.png",
+    "image_width": 1.2
   },
   "segments": [
     {
@@ -54,7 +56,70 @@
           "text": "THE G IS SILENT",
           "note": true
         }
-      ]
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 155.9,
+          "dur": 0.6,
+          "x": 0.2
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 156.5,
+          "dur": 0.4,
+          "x": 0.45
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 156.9,
+          "dur": 0.5,
+          "x": 0.22
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 157.4,
+          "dur": 0.6,
+          "x": 0.62
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 158.0,
+          "dur": 0.5,
+          "x": 0.45
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 158.5,
+          "dur": 0.5,
+          "x": 0.6
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 159.0,
+          "dur": 1.0,
+          "x": 0.6
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 160.0,
+          "dur": 0.4,
+          "x": 0.45
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 160.4,
+          "dur": 1.0,
+          "x": 0.5
+        },
+        {
+          "clip": "assets/clips/6_foot_7_foot.mp4",
+          "start": 161.4,
+          "dur": 0.6,
+          "x": 0.47
+        }
+      ],
+      "src_crop": "1920:944:0:68"
     },
     {
       "artist": "2 Chainz",
@@ -81,6 +146,26 @@
           "t": 39.7,
           "text": "GENIUS NAMING",
           "note": true
+        }
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/birthday_song.mp4",
+          "start": 36.6,
+          "dur": 1.0,
+          "x": 0.35
+        },
+        {
+          "clip": "assets/clips/birthday_song.mp4",
+          "start": 37.6,
+          "dur": 1.0,
+          "x": 0.5
+        },
+        {
+          "clip": "assets/clips/birthday_song.mp4",
+          "start": 38.6,
+          "dur": 2.0,
+          "x": 0.55
         }
       ]
     },
@@ -113,6 +198,29 @@
           "t": 120.1,
           "text": "HE WAS HUNGRY",
           "note": true
+        }
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 48.0,
+          "dur": 1.6,
+          "x": 0.45,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 64.0,
+          "dur": 1.7,
+          "x": 0.55,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 101.0,
+          "dur": 1.65,
+          "x": 0.5,
+          "zoom": 1.35
         }
       ]
     }

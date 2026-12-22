@@ -13,7 +13,9 @@
     ],
     "audio": "assets/audio/crank_that.m4a",
     "audio_start": 26.0,
-    "gain_db": -4
+    "gain_db": -4,
+    "image": "assets/intro/soulja.png",
+    "image_width": 1.1
   },
   "segments": [
     {
@@ -50,7 +52,40 @@
           "text": "UP, UP AND AWAY",
           "note": true
         }
-      ]
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/crank_that.mp4",
+          "start": 32.1,
+          "dur": 0.3,
+          "x": 0.52
+        },
+        {
+          "clip": "assets/clips/crank_that.mp4",
+          "start": 32.4,
+          "dur": 1.0,
+          "x": 0.41
+        },
+        {
+          "clip": "assets/clips/crank_that.mp4",
+          "start": 33.4,
+          "dur": 1.1,
+          "x": 0.5
+        },
+        {
+          "clip": "assets/clips/crank_that.mp4",
+          "start": 34.5,
+          "dur": 1.4,
+          "x": 0.3
+        },
+        {
+          "clip": "assets/clips/crank_that.mp4",
+          "start": 35.9,
+          "dur": 1.4,
+          "x": 0.5
+        }
+      ],
+      "src_crop": "1436:1080:242:0"
     },
     {
       "artist": "Lil Pump",
@@ -81,6 +116,44 @@
           "t": 23.2,
           "text": "HE SAID IT 7 TIMES",
           "note": true
+        }
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 19.0,
+          "dur": 1,
+          "x": 0.55
+        },
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 20.0,
+          "dur": 1,
+          "x": 0.6
+        },
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 21.0,
+          "dur": 1,
+          "x": 0.45
+        },
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 22.0,
+          "dur": 1,
+          "x": 0.33
+        },
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 23.0,
+          "dur": 1,
+          "x": 0.25
+        },
+        {
+          "clip": "assets/clips/gucci_gang.mp4",
+          "start": 24.0,
+          "dur": 0.3,
+          "x": 0.6
         }
       ]
     }

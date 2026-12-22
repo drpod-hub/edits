@@ -13,7 +13,9 @@
     ],
     "audio": "assets/audio/lift_yourself.m4a",
     "audio_start": 0.0,
-    "gain_db": -4
+    "gain_db": -4,
+    "image": "assets/intro/kanye_paris.png",
+    "image_width": 0.75
   },
   "segments": [
     {
@@ -41,6 +43,29 @@
           "t": 123.0,
           "text": "5 YEARS IN THE STUDIO",
           "note": true
+        }
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 104.0,
+          "dur": 2.0,
+          "x": 0.5,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 128.0,
+          "dur": 2.1,
+          "x": 0.5,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 62.0,
+          "dur": 2.0,
+          "x": 0.5,
+          "zoom": 1.35
         }
       ]
     },
@@ -73,6 +98,29 @@
           "t": 145.3,
           "text": "FIRST NAME BASIS",
           "note": true
+        }
+      ],
+      "clips": [
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 36.0,
+          "dur": 1.5,
+          "x": 0.55,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 54.0,
+          "dur": 1.6,
+          "x": 0.5,
+          "zoom": 1.35
+        },
+        {
+          "clip": "assets/clips/kanye_paris.mp4",
+          "start": 92.0,
+          "dur": 1.5,
+          "x": 0.55,
+          "zoom": 1.35
         }
       ]
     }
