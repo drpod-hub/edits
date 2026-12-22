@@ -44,19 +44,19 @@
         "song": "Sticky",
         "rating": "9.5/10",
         "color": "#1fa0ff",
-        "clip": "assets/clips/sticky.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/sticky.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/sticky.m4a",
+        "audio_start": 72.15
       },
       "best": {
         "song": "St. Chroma",
         "rating": "9.8/10",
         "color": "#f6d36b",
-        "clip": "assets/clips/st_chroma.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/st_chroma.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/st_chroma.m4a",
+        "audio_start": 23.65
       }
     },
     {
@@ -68,19 +68,19 @@
         "song": "Chains & Whips",
         "rating": "9.6/10",
         "color": "#8ee36a",
-        "clip": "assets/clips/chains_and_whips.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/chains_and_whips.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/chains_and_whips.m4a",
+        "audio_start": 19.65
       },
       "best": {
         "song": "Ace Trumpets",
         "rating": "9.9/10",
         "color": "#9ce0d0",
-        "clip": "assets/clips/ace_trumpets.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/ace_trumpets.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/ace_trumpets.m4a",
+        "audio_start": 17.9
       }
     },
     {
@@ -92,19 +92,19 @@
         "song": "NOKIA",
         "rating": "9.4/10",
         "color": "#b9a6ff",
-        "clip": "assets/clips/nokia.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/nokia.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/nokia.m4a",
+        "audio_start": 0.9
       },
       "best": {
         "song": "Moth Balls",
         "rating": "9.6/10",
         "color": "#ff9ec4",
-        "clip": "assets/clips/moth_balls.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/moth_balls.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/moth_balls.m4a",
+        "audio_start": 19.65
       }
     }
   ]
