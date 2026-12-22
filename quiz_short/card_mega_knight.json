@@ -1,0 +1,40 @@
+{
+  "source": "quiz_short/source2.mp4",
+  "output": "output/guess_the_card_mega_knight.mp4",
+  "fps": 30,
+  "title": "GUESS THE CARD",
+  "subtitle": "clash royale edition",
+  "hook": "how many hints do you need?",
+  "hints": [
+    "costs 7 elixir",
+    "legendary card",
+    "damages enemies when it lands",
+    "jumps onto enemies",
+    "a huge knight in heavy armor"
+  ],
+  "answer": "Mega Knight",
+  "outro": "which hint did you get it on? 👇",
+  "voice": "ryan",
+  "intro_line": "Guess the Clash Royale card!",
+  "hints_say": [
+    "it costs seven elixir.",
+    "it's a legendary card.",
+    "it damages enemies when it lands.",
+    "it jumps onto enemies.",
+    "a huge knight in heavy armor."
+  ],
+  "reveal_line": "It's the Mega Knight!",
+  "end_line": "Subscribe for part two!",
+  "card_image": "quiz_short/assets/cards/mega-knight.png",
+  "cols": [
+    4,
+    6,
+    9,
+    13,
+    19
+  ],
+  "card_width": 740,
+  "card_y": 960,
+  "words_y": 1620,
+  "name_y": 1620
+}
