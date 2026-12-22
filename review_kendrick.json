@@ -13,7 +13,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_humble.m4a",
-      "audio_start": 13.9
+      "audio_start": 13.9,
+      "cover": "assets/covers/damn.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     },
     {
       "label": "BEST INTRO",
@@ -22,7 +25,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_wesleys_theory.m4a",
-      "audio_start": 45.4
+      "audio_start": 45.4,
+      "cover": "assets/covers/tpab.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     },
     {
       "label": "BEST",
@@ -31,7 +37,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_sing_about_me.m4a",
-      "audio_start": 0.5
+      "audio_start": 0.5,
+      "cover": "assets/covers/ken_photo2.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.6
     },
     {
       "label": "WORST",
@@ -40,7 +49,11 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_love.m4a",
-      "audio_start": 22.9
+      "audio_start": 22.9,
+      "cover": "assets/covers/ken_photo1.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5,
+      "cover_crop_y": 0.0
     },
     {
       "label": "UNDERRATED",
@@ -49,16 +62,22 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_duckworth.m4a",
-      "audio_start": 21.4
+      "audio_start": 21.4,
+      "cover": "assets/covers/ken_photo3.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     },
     {
       "label": "OVERRATED",
       "song": "luther",
       "streams": "",
-      "clip": "assets/clips/luther.mp4",
+      "clip": "",
       "clip_start": 0,
       "audio": "assets/clips/luther.mp4",
-      "audio_start": 0
+      "audio_start": 0,
+      "cover": "assets/covers/gnx.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.75
     },
     {
       "label": "BEST FEATURE",
@@ -79,7 +98,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/ken_gkmc.m4a",
-      "audio_start": 26.15
+      "audio_start": 26.15,
+      "cover": "assets/covers/gkmc.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     }
   ]
 }

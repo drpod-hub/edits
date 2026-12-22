@@ -13,7 +13,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_no_idea.m4a",
-      "audio_start": 15.4
+      "audio_start": 15.4,
+      "cover": "assets/covers/heaven_or_hell.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.6
     },
     {
       "label": "BEST INTRO",
@@ -22,7 +25,11 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_e85.m4a",
-      "audio_start": 43.65
+      "audio_start": 43.65,
+      "cover": "assets/covers/don_photo3.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.4,
+      "cover_crop_y": 0.15
     },
     {
       "label": "BEST",
@@ -31,7 +38,11 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_after_party.m4a",
-      "audio_start": 26.15
+      "audio_start": 26.15,
+      "cover": "assets/covers/don_photo1.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.4,
+      "cover_crop_y": 0.2
     },
     {
       "label": "WORST",
@@ -40,7 +51,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_private_landing.m4a",
-      "audio_start": 55.65
+      "audio_start": 55.65,
+      "cover": "assets/covers/love_sick.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     },
     {
       "label": "UNDERRATED",
@@ -58,7 +72,11 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_tiramisu.m4a",
-      "audio_start": 11.7
+      "audio_start": 11.7,
+      "cover": "assets/covers/don_photo2.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5,
+      "cover_crop_y": 0.15
     },
     {
       "label": "BEST FEATURE",
@@ -67,7 +85,10 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/don_cant_say.m4a",
-      "audio_start": 42.4
+      "audio_start": 42.4,
+      "cover": "assets/covers/astroworld.jpg",
+      "bg_blur": false,
+      "bg_focus_x": 0.5
     },
     {
       "label": "BEST ALBUM",
