@@ -9,6 +9,7 @@ Vertical YouTube Shorts built from anime/animation clips with ffmpeg + Pillow.
 - `ranga-playtime/`: That Time I Got Reincarnated as a Slime, "Survive Ranga Playtime Challenge"
 - `invincible-conquest/`: Invincible S4, "Invincible vs. Conquest Rematch"
 - `injustice/`: Injustice (2021), Superman vs. Batman in the Batcave (minimal style)
+- `the-boys-s05e02/`: The Boys S05E02, three shorts from one episode (minimal style, shot-by-shot crop)
 
 Each folder's `build.py` holds the cut list, captions and stickers as data:
 `python3 <folder>/build.py SOURCE.mp4 OUTPUT.mp4`. Rendered videos are not committed.

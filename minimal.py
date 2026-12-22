@@ -13,7 +13,14 @@ Config names a short's build.py must define:
             each line is shown from its first word until the next line starts
   LABEL     the small show label, e.g. "Injustice"
 Optional: PICTURE (crop of the source that holds the picture, "w:h:x:y"),
-  BURNED_SUBS (y0, y1) source rows that hold burned-in subtitles to inpaint.
+  BURNED_SUBS (y0, y1) source rows that hold burned-in subtitles to inpaint,
+  FOCUS [(src_time, centre_x)] for widescreen sources: from src_time on, a window
+            of the picture's shape is cut out of the source around centre_x (source
+            pixels). One entry per shot; a second entry inside a shot is a cut,
+  SRC_SIZE (w, h) of the source, needed with FOCUS,
+  SUB_STROKE outline of the subtitles in px (default 1), more for bright pictures,
+  FPS output frame rate (default 25), e.g. "24000/1001",
+  AUDIO_PAN ffmpeg pan filter, e.g. to lift the centre channel of a 5.1 mix.
 """
 import os
 import subprocess
@@ -75,14 +82,32 @@ def wrap(text, font, max_w):
         else:
             cur = cand
     lines.append(cur)
+    # no orphans: pull words down while the last line is much shorter than the one above
+    while len(lines) > 1 and font.getlength(lines[-1]) < 0.4 * font.getlength(lines[-2]):
+        head, last = lines[-2].rsplit(" ", 1)
+        lines[-2:] = [head, last + " " + lines[-1]]
     return lines
 
 
-def draw_text(d, xy, text, font, anchor):
+def draw_text(d, xy, text, font, anchor, stroke=1):
     x, y = xy
     d.text((x + 2, y + 2), text, font=font, fill=(0, 0, 0, 200), anchor=anchor)
     d.text((x, y), text, font=font, fill=(255, 255, 255), anchor=anchor,
-           stroke_width=1, stroke_fill=(0, 0, 0, 160))
+           stroke_width=stroke, stroke_fill=(0, 0, 0, 160 if stroke == 1 else 230))
+
+
+def focus_crop(focus, s, e, src_size, pic_h):
+    """ffmpeg crop that jumps to each shot's centre_x at its time (t = seconds since s)."""
+    sw, sh = src_size
+    cw = round(sh * W / pic_h / 2) * 2
+    left = lambda cx: min(max(round(cx - cw / 2), 0), sw - cw)  # noqa: E731
+    before = [f for f in focus if f[0] <= s + 0.05]
+    expr = str(left(before[-1][1]))
+    for ft, cx in focus:
+        if s + 0.05 < ft < e:
+            # 0.03 s early: lands between the last frame of a shot and the first of the next
+            expr = f"if(gte(t,{ft - s - 0.03:.3f}),{left(cx)},{expr})"
+    return f"crop={cw}:{sh}:x='{expr}':y=0"
 
 
 def build(cfg, src, out, work):
@@ -115,10 +140,11 @@ def build(cfg, src, out, work):
     events = []
     for i, (text, starts) in enumerate(lines):
         a = to_out(starts[0])
-        nxt = lines[i + 1][1][0] if i + 1 < len(lines) else starts[-1] + LINE_HOLD
-        b = to_out(min(nxt, starts[-1] + LINE_HOLD))
-        if a is None or b is None:
+        if a is None:
             continue
+        nxt = lines[i + 1][1][0] if i + 1 < len(lines) else starts[-1] + LINE_HOLD
+        seg_end = next(e for s, e in segs if s - 1e-3 <= starts[0] < e + 1e-3)
+        b = a + min(nxt, starts[-1] + LINE_HOLD, seg_end) - starts[0]
         events.append((a, b, text))
 
     sub_font = ImageFont.truetype(FONT_SUB, SUB_SIZE)
@@ -139,7 +165,7 @@ def build(cfg, src, out, work):
                 rows = wrap(text, sub_font, W - 160)
                 for r, row in enumerate(rows):
                     draw_text(d, (W / 2, sub_y - (len(rows) - 1 - r) * SUB_SIZE * 1.18), row,
-                              sub_font, "ms")
+                              sub_font, "ms", cfg.get("SUB_STROKE", 1))
                 break
         p = os.path.join(work, f"ov{k:04d}.png")
         im.save(p)
@@ -150,27 +176,44 @@ def build(cfg, src, out, work):
         f.write("\n".join(concat) + "\n")
 
     picture = cfg.get("PICTURE")
+    focus = cfg.get("FOCUS")
+    fps = cfg.get("FPS", FPS)
+    pan = cfg["AUDIO_PAN"] + "," if cfg.get("AUDIO_PAN") else ""
     fc = []
     for i, (s, e) in enumerate(segs):
+        if focus:
+            # each segment is its own seeked input, so t is seconds since s
+            fc.append(f"[{i}:v]{focus_crop(focus, s, e, cfg['SRC_SIZE'], pic_h)},"
+                      f"setpts=PTS-STARTPTS,fps={fps},"
+                      f"scale={W}:{pic_h}:flags=lanczos,unsharp=5:5:0.5:5:5:0.0,setsar=1[v{i}]")
+            fc.append(f"[{i}:a]{pan}asetpts=PTS-STARTPTS,"
+                      f"afade=t=in:d=0.02,afade=t=out:st={e - s - 0.03:.3f}:d=0.03[a{i}]")
+            continue
         crop = f"crop={picture}," if picture else ""
-        fc.append(f"[0:v]trim={s}:{e},setpts=PTS-STARTPTS,fps={FPS},{crop}"
+        fc.append(f"[0:v]trim={s}:{e},setpts=PTS-STARTPTS,fps={fps},{crop}"
                   f"scale={W}:{pic_h}:flags=lanczos,unsharp=5:5:0.5:5:5:0.0,setsar=1[v{i}]")
         fc.append(f"[1:a]atrim={s}:{e},asetpts=PTS-STARTPTS,"
                   f"afade=t=in:d=0.02,afade=t=out:st={e - s - 0.03:.3f}:d=0.03[a{i}]")
     n = len(segs)
     fc.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[pic][dlg]")
     fc.append(f"[pic]pad={W}:{H}:0:{vid_y}:black[base]")
-    fc.append("[2:v]format=rgba[ov]")
+    if focus:
+        inputs = [x for s, e in segs for x in ("-ss", f"{s}", "-t", f"{e - s:.3f}", "-i", src)]
+        ov_idx = n
+    else:
+        inputs = ["-i", clean, "-i", src]
+        ov_idx = 2
+    fc.append(f"[{ov_idx}:v]format=rgba[ov]")
     fc.append("[base][ov]overlay=0:0:eof_action=repeat,format=yuv420p[vout]")
     fc.append("[dlg]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[aout]")
     graph = os.path.join(work, "graph.txt")
     with open(graph, "w") as f:
         f.write(";\n".join(fc))
-    cmd = ["ffmpeg", "-y", "-v", "error", "-i", clean, "-i", src,
+    cmd = ["ffmpeg", "-y", "-v", "error", *inputs,
            "-f", "concat", "-safe", "0", "-i", ov_list,
            "-filter_complex_script", graph, "-map", "[vout]", "-map", "[aout]",
            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-profile:v", "high",
-           "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+           "-r", str(fps), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
            "-t", f"{total:.3f}", out]
     subprocess.run(cmd, check=True)
     print(f"done: {out}  ({total:.1f}s)")
