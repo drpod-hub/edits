@@ -20,10 +20,10 @@
         "song": "luther",
         "rating": "9.7/10",
         "color": "#ff1a4b",
-        "clip": "assets/clips/luther.mp4",
+        "clip": "",
         "clip_start": 0,
-        "audio": "assets/clips/luther.mp4",
-        "audio_start": 0
+        "audio": "assets/audio/luther.m4a",
+        "audio_start": 11.65
       },
       "best": {
         "song": "reincarnated",
