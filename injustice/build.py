@@ -4,29 +4,23 @@ Superman and Batman's confrontation over the Joker.
 
 Usage: python3 build.py SOURCE.mp4 OUTPUT.mp4 [WORKDIR]
 
-Karaoke-caption style (see ../karaoke.py). The source is a 480x640 upload with
-black bars and burned-in subtitles: the picture is cropped out of the bars and the
-burned-in subtitle rows are blurred under the new captions. Opens cold on
-"What's your excuse?", then plays the scene from Damian thanking Superman.
+Minimal style (see ../minimal.py), matching the reference upload: black canvas, small
+"Injustice" label, small white subtitles. The source is a 480x640 upload with black
+bars and burned-in subtitles: the picture is cropped out of the bars, the old
+subtitles are inpainted away and redrawn crisp at 1080p. Plays the scene from
+Damian thanking Superman to "I'm sorry, Clark."
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
-import karaoke  # noqa: E402
+import minimal  # noqa: E402
 
 PICTURE = "480:504:0:68"  # the picture between the black bars
-SUB_BAND = (820, 1000)    # rows of the 1080x1134 picture holding the burned-in subtitles
+BURNED_SUBS = (430, 505)  # source rows holding the burned-in subtitles
 
-_CUTS = [11.44, 12.00, 13.04, 14.68, 15.48, 22.52, 23.84, 25.48, 26.56, 29.00, 30.52, 36.56,
-         38.96, 40.12, 40.56, 42.80, 44.24, 45.12, 45.80, 46.40, 47.68, 51.60, 52.68, 53.40]
-# Cold-open hook ("Your parents were murdered... What's your excuse?"), then one
-# segment per shot so the push-in restarts on every cut.
-SEGMENTS = [(36.56, 40.12)] + list(zip(_CUTS, _CUTS[1:]))
-
-TITLE = "THE DAY SUPERMAN\n*CROSSED THE LINE*"
-END_CARD = ("WHO WAS RIGHT?\n*BATMAN* OR *SUPERMAN* 👇", 47.68)
-BOOMS = [36.65, 46.40]  # the hook line, the X-ray of Batman's crushed hand
+SEGMENTS = [(11.44, 53.40)]
+LABEL = "Injustice"
 
 # (text, start time of each word in source seconds), from speech recognition + hand fixes
 LINES = [
@@ -62,4 +56,4 @@ LINES = [
 
 
 if __name__ == "__main__":
-    karaoke.main(globals())
+    minimal.main(globals())
