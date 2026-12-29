@@ -44,3 +44,15 @@ BEST FEATURE, BEST ALBUM, in that order) takes `song`, optional `streams`,
 and the same `clip`/`audio`/`cover` fields as above. `segment_seconds`
 (default 7.5 -> 60 s total) and `rating_delay` (seconds into the last item
 when the rating pops in) control timing.
+
+## Weekly chart countdown
+
+`make_chart.py` renders a "TOP 10 THIS WEEK" countdown: ten numbered rows,
+revealed from #10 up to #1, each song playing behind its reveal.
+
+```bash
+python3 make_chart.py chart_top10_2027-01-02.json
+```
+
+`songs` is listed from #1 to #10 (each with `song`, `artist`, `color`, and
+the usual `clip`/`audio`/`cover` fields).

@@ -1,0 +1,119 @@
+{
+  "output": "output/top10_rap_2027-01-02.mp4",
+  "fps": 30,
+  "segment_seconds": 5.5,
+  "title": "TOP 10 RAP SONGS THIS WEEK",
+  "subtitle": "Billboard Hot Rap Songs \u00b7 Jan 2, 2027",
+  "songs": [
+    {
+      "song": "Janice STFU",
+      "artist": "Drake",
+      "color": "#ffcc00",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/janice_stfu.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/janice_stfu.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "Dead Fresh",
+      "artist": "Lil Baby",
+      "color": "#ff1a4b",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/dead_fresh.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/dead_fresh.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "MSG",
+      "artist": "Don Toliver ft. SZA",
+      "color": "#1fa0ff",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/msg.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/msg.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "WTF GOIN",
+      "artist": "Belly Gang Kushington & 21 Savage",
+      "color": "#ff9a1f",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/wtf_goin.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/wtf_goin.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "Give It All",
+      "artist": "BigXthaPlug",
+      "color": "#8ee36a",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/give_it_all.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/give_it_all.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "Cold Shoulder",
+      "artist": "Drake, Don Toliver & Yebba",
+      "color": "#b9a6ff",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/cold_shoulder.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/cold_shoulder.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "Party With The Boys",
+      "artist": "Don Toliver",
+      "color": "#9ce0d0",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/party_with_the_boys.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/party_with_the_boys.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "2 Much $",
+      "artist": "Don Toliver ft. The-Dream",
+      "color": "#ff9ec4",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/2_much.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/2_much.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "AH HA",
+      "artist": "Cardi B",
+      "color": "#f6d36b",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/ah_ha.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/ah_ha.jpg",
+      "bg_blur": false
+    },
+    {
+      "song": "$100,000,000",
+      "artist": "Don Toliver",
+      "color": "#ff5f3a",
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/100000000.m4a",
+      "audio_start": 0,
+      "cover": "assets/covers/100000000.jpg",
+      "bg_blur": false
+    }
+  ]
+}
