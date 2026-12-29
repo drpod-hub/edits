@@ -1,0 +1,56 @@
+{
+  "output": "output/producer_tags_1.mp4",
+  "fps": 30,
+  "segment_seconds": 12,
+  "song_delay": 1.6,
+  "handle": "",
+  "title": "WHAT SONG DO YOU HEAR?",
+  "subtitle": "(from these producer tags)",
+  "rows": [
+    {
+      "producer": "Metro Boomin",
+      "song": "Bad and Boujee",
+      "color": "#ff1a4b",
+      "clip": "assets/clips/bad_and_boujee.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/bad_and_boujee.mp4",
+      "audio_start": 0
+    },
+    {
+      "producer": "Pi'erre Bourne",
+      "song": "Magnolia",
+      "color": "#ff9a1f",
+      "clip": "assets/clips/magnolia.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/magnolia.mp4",
+      "audio_start": 0
+    },
+    {
+      "producer": "Mustard",
+      "song": "Not Like Us",
+      "color": "#34ff28",
+      "clip": "assets/clips/not_like_us.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/not_like_us.mp4",
+      "audio_start": 0
+    },
+    {
+      "producer": "Tay Keith",
+      "song": "Look Alive",
+      "color": "#6ea8ff",
+      "clip": "assets/clips/look_alive.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/look_alive.mp4",
+      "audio_start": 0
+    },
+    {
+      "producer": "Murda Beatz",
+      "song": "MotorSport",
+      "color": "#ff6ec7",
+      "clip": "assets/clips/motorsport.mp4",
+      "clip_start": 0,
+      "audio": "assets/clips/motorsport.mp4",
+      "audio_start": 0
+    }
+  ]
+}

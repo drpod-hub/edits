@@ -56,3 +56,15 @@ python3 make_chart.py chart_top10_2027-01-02.json
 
 `songs` is listed from #1 to #10 (each with `song`, `artist`, `color`, and
 the usual `clip`/`audio`/`cover` fields).
+
+## Producer tags quiz
+
+`make_tags.py` renders "WHAT SONG DO YOU HEAR? (from these producer tags)":
+five rows, PRODUCER | SONG I HEAR. Each segment reveals the producer as the
+tag plays, then the song `song_delay` seconds later.
+
+```bash
+python3 make_tags.py tags_1.json
+```
+
+Set each row's `audio_start` to just before the producer tag.
