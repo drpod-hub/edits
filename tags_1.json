@@ -12,45 +12,45 @@
       "song": "Bad and Boujee",
       "color": "#ff1a4b",
       "clip": "assets/clips/bad_and_boujee.mp4",
-      "clip_start": 0,
-      "audio": "assets/clips/bad_and_boujee.mp4",
-      "audio_start": 0
+      "clip_start": 13.6,
+      "audio": "assets/audio/bad_and_boujee.m4a",
+      "audio_start": 13.6
     },
     {
       "producer": "Pi'erre Bourne",
       "song": "Magnolia",
       "color": "#ff9a1f",
       "clip": "assets/clips/magnolia.mp4",
-      "clip_start": 0,
-      "audio": "assets/clips/magnolia.mp4",
-      "audio_start": 0
+      "clip_start": 4.2,
+      "audio": "assets/audio/magnolia.m4a",
+      "audio_start": 4.2
     },
     {
       "producer": "Mustard",
       "song": "Not Like Us",
       "color": "#34ff28",
       "clip": "assets/clips/not_like_us.mp4",
-      "clip_start": 0,
-      "audio": "assets/clips/not_like_us.mp4",
-      "audio_start": 0
+      "clip_start": 5.6,
+      "audio": "assets/audio/not_like_us.m4a",
+      "audio_start": 5.6
     },
     {
       "producer": "Tay Keith",
       "song": "Look Alive",
       "color": "#6ea8ff",
       "clip": "assets/clips/look_alive.mp4",
-      "clip_start": 0,
-      "audio": "assets/clips/look_alive.mp4",
-      "audio_start": 0
+      "clip_start": 11.3,
+      "audio": "assets/audio/look_alive.m4a",
+      "audio_start": 11.3
     },
     {
       "producer": "Murda Beatz",
       "song": "MotorSport",
       "color": "#ff6ec7",
       "clip": "assets/clips/motorsport.mp4",
-      "clip_start": 0,
-      "audio": "assets/clips/motorsport.mp4",
-      "audio_start": 0
+      "clip_start": 0.7,
+      "audio": "assets/audio/motorsport.m4a",
+      "audio_start": 0.7
     }
   ]
 }
