@@ -23,7 +23,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/dead_fresh.m4a",
-      "audio_start": 0,
+      "audio_start": 3.65,
       "cover": "assets/covers/dead_fresh.jpg",
       "bg_blur": false
     },
@@ -34,7 +34,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/msg.m4a",
-      "audio_start": 0,
+      "audio_start": 11.15,
       "cover": "assets/covers/msg.jpg",
       "bg_blur": false
     },
@@ -45,7 +45,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/wtf_goin.m4a",
-      "audio_start": 0,
+      "audio_start": 2.4,
       "cover": "assets/covers/wtf_goin.jpg",
       "bg_blur": false
     },
@@ -56,7 +56,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/give_it_all.m4a",
-      "audio_start": 0,
+      "audio_start": 12.4,
       "cover": "assets/covers/give_it_all.jpg",
       "bg_blur": false,
       "cover_crop_y": 0.4
@@ -79,7 +79,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/party_with_the_boys.m4a",
-      "audio_start": 0,
+      "audio_start": 9.4,
       "cover": "assets/covers/party_with_the_boys.jpg",
       "bg_blur": false
     },
@@ -90,7 +90,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/2_much.m4a",
-      "audio_start": 0,
+      "audio_start": 71.5,
       "cover": "assets/covers/2_much.jpg",
       "bg_blur": false
     },
@@ -112,7 +112,7 @@
       "clip": "",
       "clip_start": 0,
       "audio": "assets/audio/100000000.m4a",
-      "audio_start": 0,
+      "audio_start": 27.65,
       "cover": "assets/covers/100000000.jpg",
       "bg_blur": false
     }
