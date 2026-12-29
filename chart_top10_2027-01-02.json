@@ -58,7 +58,8 @@
       "audio": "assets/audio/give_it_all.m4a",
       "audio_start": 0,
       "cover": "assets/covers/give_it_all.jpg",
-      "bg_blur": false
+      "bg_blur": false,
+      "cover_crop_y": 0.4
     },
     {
       "song": "Cold Shoulder",
