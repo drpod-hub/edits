@@ -13,7 +13,7 @@ import subprocess
 import sys
 import tempfile
 
-from PIL import Image, ImageFilter
+from PIL import ImageOps, Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_quiz as mq  # noqa: E402
@@ -252,7 +252,24 @@ def main():
             mq.put(c, im, W / 2, cy)
             return c
         clean = on_base(card)
-        for col in cols[:n]:
+        zooms = cfg.get("zooms")
+        if zooms:
+            # hard mode: start on a tiny grey, blocky piece of the art and open up one step per hint
+            fx, fy = cfg.get("zoom_center", [0.5, 0.4])
+            gray_until = cfg.get("gray_until", 3)
+            mask = card.getchannel("A")
+            for i, (z, col) in enumerate(zip(zooms[:n], cols[:n])):
+                cw2, ch2 = card.width * z, card.height * z
+                x0 = min(max(fx * card.width - cw2 / 2, 0), card.width - cw2)
+                y0 = min(max(fy * card.height - ch2 / 2, 0), card.height - ch2)
+                piece = card.crop((round(x0), round(y0), round(x0 + cw2), round(y0 + ch2))).convert("RGB")
+                rows = round(col * card.height / card.width)
+                piece = piece.resize((col, rows), Image.BOX).resize(card.size, Image.NEAREST)
+                if i < gray_until:
+                    piece = ImageOps.grayscale(piece).convert("RGB")
+                piece = piece.convert("RGBA"); piece.putalpha(mask)
+                pix.append(on_base(piece))
+        for col in ([] if zooms else cols[:n]):
             rows = round(col * card.height / card.width)
             sm = card.resize((col, rows), Image.BOX)
             sm.putalpha(sm.getchannel("A").point(lambda v: 255 if v > 100 else 0))

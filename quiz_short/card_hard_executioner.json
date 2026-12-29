@@ -1,0 +1,52 @@
+{
+  "source": "quiz_short/source2.mp4",
+  "output": "output/guess_the_card_hard_executioner.mp4",
+  "fps": 30,
+  "title": "GUESS THE CARD",
+  "subtitle": "clash royale edition",
+  "hook": "only 1% get it on hint 1",
+  "hints": [
+    "epic rarity",
+    "costs 5 elixir",
+    "hits air and ground",
+    "his weapon comes back",
+    "wears a mask"
+  ],
+  "answer": "Executioner",
+  "outro": "which hint did you get it on? \ud83d\udc47",
+  "voice": "ryan",
+  "intro_line": "Only one percent can guess this card!",
+  "hints_say": [
+    "it's an epic card.",
+    "it costs five elixir.",
+    "it hits air and ground.",
+    "his weapon comes back.",
+    "he wears a mask."
+  ],
+  "reveal_line": "It's the Executioner!",
+  "end_line": "Subscribe for part two!",
+  "card_image": "quiz_short/assets/cards/executioner.png",
+  "cols": [
+    5,
+    7,
+    10,
+    14,
+    20
+  ],
+  "card_width": 740,
+  "card_y": 960,
+  "words_y": 1620,
+  "name_y": 1620,
+  "zooms": [
+    0.1,
+    0.16,
+    0.26,
+    0.4,
+    0.62
+  ],
+  "zoom_center": [
+    0.7,
+    0.42
+  ],
+  "gray_until": 3
+}
