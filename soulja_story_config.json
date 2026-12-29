@@ -1,0 +1,20 @@
+{
+  "output": "output/story_soulja_boy.mp4",
+  "voice_dir": "assets/voice/soulja",
+  "song": "assets/audio/crank_that.m4a",
+  "bed": {"start": 27.0, "bar": 3.4286, "gain": 0.2},
+  "tag": {"start": 34.0, "dur": 3.1, "lines": [[0.1, "Crank that"], [0.8, "Soulja Boy"], [1.4, "then Superman that ho"]]},
+  "scenes": [
+    {"art": "industry", "gap": 0.15, "clip": null,
+     "words": [[0, "Soulja"], [0.51, "Boy"], [0.83, "beat"], [1.15, "the"], [1.31, "entire"], [1.79, "music"], [2.23, "industry"], [2.71, "with"], [2.83, "a"], [2.91, "free"], [3.19, "trial."]]},
+    {"art": "sixteen", "gap": 0.2, "clip": null, "words": [[0, "He's"], [0.23, "sixteen."]]},
+    {"art": "sequencer", "gap": 0.0, "clip": null,
+     "words": [[0, "He"], [0.1, "opens"], [0.43, "FL Studio,"], [1.39, "uses"], [1.79, "the"], [1.91, "stock"], [2.31, "sounds,"]]},
+    {"art": "clock", "gap": 0.2, "clip": null,
+     "words": [[0, "and"], [0.1, "makes"], [0.35, "Crank That"], [0.91, "in"], [1.11, "about"], [1.35, "an"], [1.51, "hour."]]},
+    {"art": "upload", "gap": 0.25, "clip": null, "words": [[0, "Then"], [0.1, "he"], [0.19, "posts"], [0.55, "it"], [0.71, "online."]]},
+    {"art": "chart", "gap": 0.4, "clip": null, "words": [[0, "Seven"], [0.35, "weeks."], [0.91, "At"], [1.11, "number"], [1.51, "one."]]},
+    {"art": "receipt", "gap": 0.35, "clip": null,
+     "words": [[0, "Your"], [0.15, "favorite"], [0.63, "producer?"], [1.23, "Paid"], [1.59, "for"], [1.75, "the"], [1.87, "full"], [2.11, "version."]]}
+  ]
+}
