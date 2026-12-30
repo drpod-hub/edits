@@ -83,18 +83,31 @@
      "at": 0,
      "src": "mv",
      "t": 53.0,
-     "still": true,
      "x": 0.5,
      "zoom": [
       1.0,
-      1.25
+      1.14
      ],
-     "fx": "fried",
+     "hook": [
+      "HE USED THE",
+      "FREE TRIAL!"
+     ]
+    },
+    {
+     "at": 0.45,
+     "src": "mv",
+     "t": 136.75,
+     "x": 0.45,
+     "zoom": [
+      1.25,
+      1.32
+     ],
+     "in": "cut",
      "hook": [
       "HE USED THE",
       "FREE TRIAL!"
      ],
-     "cutout": "assets/cutouts/soulja.png"
+     "hook_off": 1
     },
     {
      "at": 1.12,

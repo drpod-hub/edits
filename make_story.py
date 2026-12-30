@@ -12,8 +12,7 @@ times for the yellow captions and the shots that play over it. A shot:
               copy of itself instead of being blown up to full screen (default: full screen)
   zoom        [from, to] slow push   still  freeze the first frame
   fx          "vhs" | "fried"        hook/top  big red / white text   pip  pop-up picture
-  in          how the cut arrives: "left" "right" "up" "down" (whip pan) "zoom" "spin" "flash"
-  cutout      transparent PNG that bounces in over a spinning sunburst instead of footage
+  in          how the cut arrives: "left" "right" "up" "down" (whip pan) "zoom" "spin" "flash" "cut" (plain)
   timer       [from, to] minutes counted up on a clock    weeks  seconds at which week cards land
   mark        hand-drawn circle: {"at": s, "path": [[time, x, y], ...], "r": [w, h]}
 The camera also sways, and bumps on the kick drum of the bed.
@@ -212,42 +211,6 @@ def live_camera(im, u, su, beat, hit):
                   8 * math.sin(u * 1.7) + shake * math.sin(su * 83), 8 * math.cos(u * 1.3) + shake * math.cos(su * 67))
 
 
-_burst = []
-
-
-def cutout_scene(path, su, dur, beat):
-    if not _burst:
-        n = 2300
-        y, x = np.mgrid[0:n, 0:n].astype(np.float32) - n / 2
-        ray = (np.sin(np.arctan2(y, x) * 14) > 0)[..., None]
-        glow = np.clip(1.25 - np.hypot(x, y) / 1300, .35, 1)[..., None]
-        _burst.append(Image.fromarray((np.where(ray, [255, 205, 24], [240, 96, 16]) * glow).astype(np.uint8)))
-        c = Image.open(path).convert("RGBA")
-        c = c.resize((1290, int(c.height * 1290 / c.width)), Image.LANCZOS)
-        rgb = c.convert("RGB")
-        rgb = ImageEnhance.Contrast(ImageEnhance.Color(rgb).enhance(1.7)).enhance(1.2).filter(ImageFilter.UnsharpMask(3, 160, 2))
-        rgb.putalpha(c.getchannel("A"))
-        pad = Image.new("RGBA", (c.width + 80, c.height + 340), (0, 0, 0, 0))      # room to bounce without showing the hem
-        pad.paste(rgb, (40, 40))
-        m = pad.getchannel("A")
-        ring = m.resize((m.width // 4, m.height // 4)).filter(ImageFilter.MaxFilter(7)).resize(m.size, Image.BICUBIC)
-        base = Image.new("RGBA", pad.size, WHITE)
-        base.putalpha(ring)
-        base.alpha_composite(pad)
-        _burst.append(base.crop((0, 0, base.width, c.height + 36)))
-    bg = _burst[0].rotate(su * 40, resample=Image.BILINEAR)
-    l = (bg.width - W) // 2
-    cv = bg.crop((l, (bg.height - H) // 2, l + W, (bg.height + H) // 2)).convert("RGBA")
-    return cv, _burst[1]
-
-
-def paste_cutout(cv, cut, su, dur, beat):
-    k = ease_out_back(clamp01((su + .13) / .32))                       # already on screen in the first frame
-    z = (1.0 + .1 * su / dur + .03 * beat)
-    img = cut.resize((int(cut.width * z), int(cut.height * z)), Image.BICUBIC)
-    paste_c(cv, img, W / 2 + 10 * math.sin(su * 6), H - img.height / 2 + 10 + (1 - k) * 900)
-
-
 def clock_img(m, done):
     im = Image.new("RGBA", (560, 210), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -343,46 +306,19 @@ def overlay_text(cv, line, shot, u, su, beat):
             paste_c(cv, c, 126 + i * 138, 250 + (i % 2) * 26 + 6 * math.sin(su * 8 + i), 2.2 - 1.2 * ease_out(p, 3), p)
 
 
-def hook_words(cv, shot, su, beat):
-    """The hook slams in word by word and keeps rattling."""
+def hook_words(cv, shot, su):
+    """The hook lands word by word on the first shot; "hook_off" carries it over a jump cut."""
+    su += shot.get("hook_off", 0)
     n = 0
     for i, row in enumerate(shot.get("hook", [])):
-        ws = row.split()
-        f = fit(head_font, row, 190, W - 210)
+        f = fit(head_font, row, 150, W - 200)
         x = W / 2 - f.getlength(row) / 2
-        for w in ws:
-            wd, t = f.getlength(w), .1 + n * .11
-            p = clamp01((su - t) / .12)
+        for w in row.split():
+            wd, p = f.getlength(w), clamp01((su - .05 - n * .09) / .08)
             if p > 0:
-                j = 2.5 * math.sin(su * 47 + n * 2)
-                img = hook_img(w, f.size).rotate(j * .5, expand=True, resample=Image.BICUBIC)
-                paste_c(cv, img, x + wd / 2 + j, 330 + i * 225 - j, (2.6 - 1.6 * ease_out(p, 3)) * (1 + .04 * beat), min(1, p * 2))
+                paste_c(cv, text_img(w, f, RED if i else WHITE, 11, 9), x + wd / 2, 1100 + i * 150, 1.35 - .35 * p)
             x += wd + f.getlength(" ")
             n += 1
-
-
-_hooks = {}
-
-
-def hook_img(s, size):
-    """Heavy caps, red gradient fill, white outline, dark shadow."""
-    if (s, size) not in _hooks:
-        f = head_font(size)
-        l, t, r, b = f.getbbox(s, stroke_width=12)
-        im = Image.new("RGBA", (r - l + 80, b - t + 80), (0, 0, 0, 0))
-        o = (40 - l, 40 - t)
-        big, core = Image.new("L", im.size, 0), Image.new("L", im.size, 0)
-        ImageDraw.Draw(big).text(o, s, font=f, fill=255, stroke_width=12, stroke_fill=255)
-        ImageDraw.Draw(core).text(o, s, font=f, fill=255)
-        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        sh.putalpha(big.filter(ImageFilter.GaussianBlur(9)))
-        im.alpha_composite(sh, (5, 10))
-        im.paste(Image.new("RGBA", im.size, WHITE), (0, 0), big)
-        g = np.linspace(0, 1, im.height)[:, None, None]
-        grad = (np.array([255, 48, 40]) * (1 - g) + np.array([140, 0, 8]) * g).repeat(im.width, 1).astype(np.uint8)
-        im.paste(Image.fromarray(grad).convert("RGBA"), (0, 0), core)
-        _hooks[s, size] = im
-    return _hooks[s, size]
 
 
 # ---- audio ------------------------------------------------------------------
@@ -467,12 +403,13 @@ def build_audio(cfg, lines, total, path):
         add(v / (np.sqrt((v ** 2).mean()) + 1e-9) * .16, ln["t0"])
         for s in ln["shots"]:
             t = ln["t0"] + s["at"]
-            if t > .2:
+            if t > .2 and s.get("in") != "cut":
                 add(sfx("whoosh"), t - .12, .7)
             if s.get("top") or "timer" in s or s.get("in") in ("zoom", "flash"):
                 add(sfx("thud"), t, .7)
-            for i in range(len(" ".join(s.get("hook", [])).split())):
-                add(sfx("thud"), t + .13 + i * .11, .6)
+            if s.get("hook") and "hook_off" not in s:
+                add(sfx("thud"), t + .05, .8)
+                add(sfx("thud"), t + .32, .8)
             if "timer" in s:
                 for i in range(10):
                     add(sfx("tick"), t + .95 * (1 - math.sqrt(1 - i / 10)))
@@ -548,11 +485,8 @@ def main():
 def render_shot(job):
     """One shot to a near-lossless part (or thumbnails when previewing)."""
     cfg, idx, a, b, ln, s, kin, kout, beats, part = job
-    cut = resolve(s.get("cutout"))
-    shot = None if cut else Shot(cfg, s, b - a)
+    shot = Shot(cfg, s, b - a)
     hit = .02 if s.get("top") or "timer" in s or kin in ("flash", "zoom") else None
-    if s.get("hook"):
-        hit = .12
     enc = part and subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
                                      "-i", "-", "-c:v", "libx264", "-qp", "12", "-preset", "ultrafast", "-pix_fmt", "yuv420p", part],
                                     stdin=subprocess.PIPE)
@@ -560,26 +494,19 @@ def render_shot(job):
     show = {first, first + 2, (first + last) // 2, last - 5, last - 1}
     for n in range(first, last):
         u, su, bt = n / FPS - ln["t0"], n / FPS - a, float(beats[n])
-        if cut:
-            cv, art = cutout_scene(cut, su, b - a, bt)
-            hook_words(cv, s, su, bt)
-            paste_cutout(cv, art, su, b - a, bt)
-        else:
-            cv = shot.frame(su, bt)
-            hook_words(cv, s, su, bt)
+        cv = shot.frame(su, bt)
+        hook_words(cv, s, su)
         im = live_camera(cv.convert("RGB"), n / FPS, su, bt, hit)
         im = transition(im, su, b - n / FPS, kin, kout)
         cv = im.convert("RGBA")
-        if shot:
-            shot.popup(cv, su, bt)
+        shot.popup(cv, su, bt)
         overlay_text(cv, ln, s, u, su, bt)
         if part:
             f = np.asarray(cv.convert("RGB")).astype(np.int16) + GRAIN[n % 5]
             enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
         elif n in show:
             thumbs.append(cv.convert("RGB").resize((180, 320)))
-    if shot:
-        shot.close()
+    shot.close()
     if part:
         enc.stdin.close()
         if enc.wait():
