@@ -45,12 +45,14 @@
     },
     {
       "producer": "Murda Beatz",
-      "song": "MotorSport",
+      "song": "Butterfly Effect",
       "color": "#ff6ec7",
-      "clip": "assets/clips/motorsport.mp4",
-      "clip_start": 0.7,
-      "audio": "assets/audio/motorsport.m4a",
-      "audio_start": 0.7
+      "clip": "",
+      "clip_start": 0,
+      "audio": "assets/audio/butterfly_effect.m4a",
+      "audio_start": 2.0,
+      "cover": "assets/covers/astroworld.jpg",
+      "bg_blur": false
     }
   ]
 }
