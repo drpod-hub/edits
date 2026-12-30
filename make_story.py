@@ -15,6 +15,7 @@ times for the yellow captions and the shots that play over it. A shot:
   in          how the cut arrives: "left" "right" "up" "down" (whip pan) "zoom" "spin" "flash" "cut" (plain)
   timer       [from, to] minutes counted up on a clock    weeks  seconds at which week cards land
   mark        hand-drawn circle: {"at": s, "path": [[time, x, y], ...], "r": [w, h]}
+  sfx         recorded sounds placed by hand, see sfx()
 The camera also sways, and bumps on the kick drum of the bed.
 """
 import json
@@ -339,22 +340,14 @@ def bar_loop(path, start, bar):
     return y
 
 
-def sfx(kind):
-    rng = np.random.default_rng(3)
-    if kind == "thud":
-        t = np.arange(int(.4 * SR)) / SR
-        return .75 * np.sin(2 * np.pi * (48 * t + 2 * (1 - np.exp(-t * 30)))) * np.exp(-t * 11) + .12 * rng.normal(0, 1, len(t)) * np.exp(-t * 70)
-    if kind == "tick":
-        t = np.arange(int(.03 * SR)) / SR
-        return .2 * np.sin(2 * np.pi * 2100 * t) * np.exp(-t * 150)
-    if kind == "pop":
-        t = np.arange(int(.09 * SR)) / SR
-        return .3 * np.sin(2 * np.pi * (300 * t + 2600 * t * t)) * np.exp(-t * 38)
-    if kind == "ding":
-        t = np.arange(int(.7 * SR)) / SR
-        return .16 * (np.sin(2 * np.pi * 1320 * t) + .6 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 6)
-    n = int(.24 * SR)
-    return .3 * np.convolve(rng.normal(0, 1, n), np.ones(12) / 12, "same") * np.hanning(n)
+def sfx(c):
+    """One recorded sound (assets/sfx/<f>.mp3), peak-normalised: {"f", "at", "g"ain, "from", "dur", "rate"}."""
+    x = pcm(os.path.join(ROOT, "assets/sfx", c["f"] + ".mp3"), c.get("from", 0), c.get("dur", 9) * c.get("rate", 1))
+    if "rate" in c:
+        x = np.interp(np.arange(0, len(x) - 1, c["rate"]), np.arange(len(x)), x)
+    n = min(len(x), int(.05 * SR if "dur" in c else .01 * SR))
+    x[-n:] *= np.linspace(1, 0, n)
+    return x / (np.abs(x).max() + 1e-9) * c.get("g", .5)
 
 
 def make_bed(cfg, n):
@@ -390,7 +383,10 @@ def build_audio(cfg, lines, total, path):
     for ln in lines:
         if "duck" in ln:
             i, j = int(ln["t0"] * SR), int((ln["t0"] + ln["len"]) * SR)
+            i = max(0, i - int(ln.get("stop", 0) * SR))              # the music can cut out before the line starts
+            f = min(600, i)
             bed[i:j] *= ln["duck"]
+            bed[i - f:i] *= np.linspace(1, ln["duck"], f)
     add(bed, 0)
     for ln in lines:
         v = ln["pcm"].copy()
@@ -402,24 +398,8 @@ def build_audio(cfg, lines, total, path):
             v[-f:] *= np.linspace(1, 0, f)
         add(v / (np.sqrt((v ** 2).mean()) + 1e-9) * .16, ln["t0"])
         for s in ln["shots"]:
-            t = ln["t0"] + s["at"]
-            if t > .2 and s.get("in") != "cut":
-                add(sfx("whoosh"), t - .12, .7)
-            if s.get("top") or "timer" in s or s.get("in") in ("zoom", "flash"):
-                add(sfx("thud"), t, .7)
-            if s.get("hook") and "hook_off" not in s:
-                add(sfx("thud"), t + .05, .8)
-                add(sfx("thud"), t + .32, .8)
-            if "timer" in s:
-                for i in range(10):
-                    add(sfx("tick"), t + .95 * (1 - math.sqrt(1 - i / 10)))
-                add(sfx("ding"), t + .95)
-            for w in s.get("weeks", []):
-                add(sfx("pop"), t + w + .03)
-            if "mark" in s:
-                add(sfx("whoosh"), t + s["mark"]["at"], .6)
-            if "pip" in s:
-                add(sfx("whoosh"), t + s["pip"]["at"] - .05, .8)
+            for c in s.get("sfx", []):
+                add(sfx(c), ln["t0"] + s["at"] + c.get("at", 0))
     mix = np.tanh(mix * 1.15)
     with wave.open(path, "wb") as f:
         f.setnchannels(1), f.setsampwidth(2), f.setframerate(SR)
