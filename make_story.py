@@ -15,6 +15,8 @@ times for the yellow captions and the shots that play over it. A shot:
   in          how the cut arrives: "left" "right" "up" "down" (whip pan) "zoom" "spin" "flash" "cut" (plain)
   timer       [from, to] minutes counted up on a clock    weeks  seconds at which week cards land
   mark        hand-drawn circle: {"at": s, "path": [[time, x, y], ...], "r": [w, h]}
+  track       [[seconds, x], ...] moves the crop    ramp  "pulse" | "hang" bends time
+  out "dive" + in "land"   one continuous zoom through the cut
   sfx         recorded sounds placed by hand, see sfx()
 Config "plain": true is the restrained cut: hard cuts, still camera, no grain, and each
 "words" entry is a whole caption phrase that simply appears.
@@ -56,17 +58,37 @@ class Shot:
         self.w, self.h = (int(v * OVER) // 2 * 2 for v in (self.bw, self.bh))
         k = max(self.w / cw, self.h / ch)
         sw, sh = math.ceil(cw * k / 2) * 2, math.ceil(ch * k / 2) * 2
-        ox = int(max(0, min(sw - self.w, s.get("x", .5) * sw - self.w / 2)))
-        vf = f"crop={src['crop']},scale={sw}:{sh}:flags=lanczos,crop={self.w}:{self.h}:{ox}:{(sh - self.h) // 2},fps={FPS}"
+        ox = str(int(max(0, min(sw - self.w, s.get("x", .5) * sw - self.w / 2))))
+        if "track" in s:                             # [[seconds into the shot, x], ...]: the crop follows the face
+            k = s["track"]
+            e = f"{k[-1][1]}"
+            for (t0, x0), (t1, x1) in reversed(list(zip(k, k[1:]))):
+                e = f"if(lt(t,{t1}),{x0}+({x1}-{x0})*(t-{t0})/{t1 - t0:.3f},{e})"
+            ox = f"'max(0,min(iw-ow,({e})*iw-ow/2))'"
+        vf = f"crop={src['crop']}{src.get('pre', '')},scale={sw}:{sh}:flags=lanczos,crop={self.w}:{self.h}:{ox}:{(sh - self.h) // 2}{src.get('post', '')},fps={FPS}"
         self.p = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "quiet", "-ss", str(s["t"]), "-i", path, "-t",
                                    str(min(s.get("dur", 99), dur + .1)), "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                                   stdout=subprocess.PIPE)
         self.last = None
+        self.reel = None
+        if "ramp" in s:                              # keep the whole shot so time can be bent
+            n = self.w * self.h * 3
+            self.reel = []
+            while len(b := self.p.stdout.read(n)) == n:
+                self.reel.append(Image.frombuffer("RGB", (self.w, self.h), b))
+            self.reel = self.reel[:max(2, round(min(s.get("dur", 99), dur) * FPS))]
         self.pip = None
         if "pip" in s:
             self.pip = Shot(cfg, dict(s["pip"], aspect=1.0), dur)
 
     def raw(self):
+        if self.reel:
+            p = clamp01(self.n / FPS / self.dur)
+            # "pulse": rush in, hang on the beat, rush out.  "hang": rush in and settle.
+            q = p + .55 * math.sin(2 * math.pi * p) / (2 * math.pi) if self.s["ramp"] == "pulse" else 1 - (1 - p) ** 2.2
+            f = clamp01(q) * (len(self.reel) - 1)
+            i = min(int(f), len(self.reel) - 2)
+            return Image.blend(self.reel[i], self.reel[i + 1], clamp01((f - i - .35) / .3))       # short blend: no ghosting
         if self.last is None or not self.s.get("still"):
             b = self.p.stdout.read(self.w * self.h * 3)
             if len(b) == self.w * self.h * 3:
@@ -151,6 +173,7 @@ GRAIN = [np.random.default_rng(i).normal(0, 5, (H // 2, W // 2)).astype(np.int8)
 
 # ---- motion -----------------------------------------------------------------
 T_IN, T_OUT = .2, .1
+T_DIVE, T_LAND = .46, .42
 
 
 def ease_out(p, k=4):
@@ -182,6 +205,12 @@ def camera(im, zoom, rot, dx, dy):
                         (c, s, cx - c * (cx + dx) - s * (cy + dy), -s, c, cy + s * (cx + dx) - c * (cy + dy)), Image.BICUBIC)
 
 
+def roll(im, deg):
+    """Rotate, zoomed just enough that no corner shows."""
+    t = math.radians(abs(deg))
+    return camera(im, math.cos(t) + H / W * math.sin(t), deg, 0, 0) if deg else im
+
+
 def zoom_blur(im, z, amount):
     out = im
     for i in range(1, 4):
@@ -191,6 +220,13 @@ def zoom_blur(im, z, amount):
 
 def transition(im, su, left, kind_in, kind_out):
     """Move the picture in after a cut and off before the next one, with matching blur."""
+    if kind_out == "dive" and left < T_DIVE:
+        q = (1 - left / T_DIVE) ** 2.4                                # falls in slowly, then all at once
+        im = zoom_blur(roll(im, q * 34), math.exp(q * 1.6), q * .5)
+    if kind_in == "land" and su < T_LAND:
+        q = 1 - ease_out(su / T_LAND, 4)                              # keeps falling, brakes into the new scene
+        im = zoom_blur(roll(im, -34 * q), math.exp(q * 1.2), q * .5)
+        im = Image.blend(im, Image.new("RGB", (W, H), WHITE), .9 * math.exp(-su * 16))
     for kind, p, out in ((kind_in, su / T_IN, False), (kind_out, 1 - left / T_OUT, True)):
         if kind is None or (p >= 1 and not out) or (p <= 0 and out):
             continue
@@ -270,7 +306,7 @@ def chunks(words, dur):
 def plain_text(cv, line, shot, u):
     ph = [w for t, w in line["words"] if t <= u + .01]
     if ph:
-        paste_c(cv, text_img(ph[-1], lyric_font(58), YELLOW, 7, 6), W / 2, CAP_Y - 100)
+        paste_c(cv, text_img(ph[-1], lyric_font(58), YELLOW, 7, 6), W / 2, CAP_Y + 70)
     for i, s in enumerate(shot.get("top", [])):
         paste_c(cv, text_img(s, fit(head_font, s, 92, W - 130), WHITE, 8, 7), W / 2, TOP_Y - 15 + i * 98)
 
@@ -353,7 +389,10 @@ def bar_loop(path, start, bar):
 
 def sfx(c):
     """One recorded sound (assets/sfx/<f>.mp3), peak-normalised: {"f", "at", "g"ain, "from", "dur", "rate"}."""
-    x = pcm(os.path.join(ROOT, "assets/sfx", c["f"] + ".mp3"), c.get("from", 0), c.get("dur", 9) * c.get("rate", 1))
+    x = pcm(resolve(c["file"]) if "file" in c else os.path.join(ROOT, "assets/sfx", c["f"] + ".mp3"),
+            c.get("from", 0), c.get("dur", 9) * c.get("rate", 1))
+    if c.get("rev"):                                                 # played backwards: swells into the next hit
+        x = x[::-1] * np.linspace(0, 1, len(x)) ** 1.6
     if "rate" in c:
         x = np.interp(np.arange(0, len(x) - 1, c["rate"]), np.arange(len(x)), x)
     n = min(len(x), int(.05 * SR if "dur" in c else .01 * SR))
@@ -407,7 +446,9 @@ def build_audio(cfg, lines, total, path):
             f = int(.03 * SR)
             v[:f] *= np.linspace(0, 1, f)
             v[-f:] *= np.linspace(1, 0, f)
-        add(v / (np.sqrt((v ** 2).mean()) + 1e-9) * .16, ln["t0"])
+        if ln.get("motion"):
+            v[-int(.5 * SR):] *= np.linspace(1, 0, int(.5 * SR)) ** 1.5
+        add(v / (np.sqrt((v ** 2).mean()) + 1e-9) * .16 * ln.get("vol", 1), ln["t0"])
         for s in ln["shots"]:
             for c in s.get("sfx", []):
                 add(sfx(c), ln["t0"] + s["at"] + c.get("at", 0))
@@ -428,7 +469,7 @@ def main():
     cfg = json.load(open(args[0] if args else os.path.join(ROOT, "soulja_story_config.json")))
     t, lines, plan = 0.0, cfg["lines"], []
     for ln in lines:
-        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), cfg.get("voice_af", "anull"))
+        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), "anull" if ln.get("motion") else cfg.get("voice_af", "anull"))
         ln["len"] = len(ln["pcm"]) / SR + ln["gap"]
         ln["t0"] = t
         ln["chs"] = chunks(ln["words"], ln["len"])
@@ -439,6 +480,10 @@ def main():
 
     n_all = int(total * SR)
     beats = kicks(make_bed(cfg, n_all))
+    for ln in lines:
+        if ln.get("motion"):                                         # the song itself drives the camera here
+            i, k = int(ln["t0"] * FPS), kicks(ln["pcm"])
+            beats[i:i + len(k)] = k[:len(beats) - i]
     for ln in lines:
         del ln["pcm"]
     jobs = []
@@ -461,13 +506,13 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     wav = f"{tmp}/a.wav"
     for ln in lines:
-        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), cfg.get("voice_af", "anull"))
+        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), "anull" if ln.get("motion") else cfg.get("voice_af", "anull"))
     build_audio(cfg, lines, total, wav)
     with open(f"{tmp}/list.txt", "w") as f:
         f.writelines(f"file '{j[-1]}'\n" for j in jobs)
     subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", f"{tmp}/list.txt", "-i", wav,
                     "-c:v", "libx264", "-crf", "21", "-maxrate", "16M", "-bufsize", "32M", "-preset", "veryfast", "-pix_fmt", "yuv420p",
-                    "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    "-af", cfg.get("master_af", "loudnorm=I=-14:TP=-1.5"), "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
                     "-movflags", "+faststart", out], check=True)
     shutil.rmtree(tmp)
     print(f"Done {total:.1f}s, {len(plan)} shots ->", out)
@@ -482,20 +527,26 @@ def render_shot(job):
                                      "-i", "-", "-c:v", "libx264", "-qp", "12", "-preset", "ultrafast", "-pix_fmt", "yuv420p", part],
                                     stdin=subprocess.PIPE)
     thumbs, first, last = [], math.ceil(a * FPS - 1e-6), math.ceil(b * FPS - 1e-6)
+    if ln.get("motion") and kin in ("left", "right", "up", "down", "zoom", "spin", "land"):
+        hit = 0
     show = {first, first + 2, (first + last) // 2, last - 5, last - 1}
     for n in range(first, last):
         u, su, bt = n / FPS - ln["t0"], n / FPS - a, float(beats[n])
         cv = shot.frame(su, bt)
         hook_words(cv, s, su)
-        if cfg.get("plain"):
-            plain_text(cv, ln, s, u)
+        if cfg.get("plain") and not ln.get("motion"):
+            if s.get("out") == "dive" and b - n / FPS < T_DIVE:
+                cv = transition(cv.convert("RGB"), 9, b - n / FPS, None, "dive")
+            else:
+                plain_text(cv, ln, s, u)
             enc.stdin.write(cv.convert("RGB").tobytes()) if part else n in show and thumbs.append(cv.convert("RGB").resize((180, 320)))
             continue
         im = live_camera(cv.convert("RGB"), n / FPS, su, bt, hit)
         im = transition(im, su, b - n / FPS, kin, kout)
         cv = im.convert("RGBA")
         shot.popup(cv, su, bt)
-        overlay_text(cv, ln, s, u, su, bt)
+        if not ln.get("motion"):
+            overlay_text(cv, ln, s, u, su, bt)
         if part:
             f = np.asarray(cv.convert("RGB")).astype(np.int16) + GRAIN[n % 5]
             enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
