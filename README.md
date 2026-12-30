@@ -53,11 +53,11 @@ Lyric timings were located with an offline Whisper transcription of the two song
 
 ## Narrated stories (`make_story.py`)
 
-`python3 make_story.py soulja_story_config.json` renders a ~20 s narrated story:
-one voice file per scene (`voice_dir/<n>.wav`), word-by-word captions, animated
-props, and a closing hit of the song. Preview one frame with `--still 4.6 out.png`.
+`python3 make_story.py soulja_story_config.json` renders a ~20 s commentary short:
+a narrator over fast cuts of real footage, yellow captions, red/white hook text,
+VHS look, pop-up pictures. `--sheet out.jpg` previews three frames of every shot.
 
-- Voice: replace the WAVs with your own recording, then update each scene's word times.
-- Footage: set a scene's `clip` (or `tag.clip`) to
-  `{"clip": "assets/clips/x.mp4", "start": 32.4, "x": 0.5, "src_crop": "w:h:x:y"}`.
-- The song goes in `assets/audio/crank_that.m4a` (not committed).
+- Footage goes in `assets/clips/` (not committed); `tools/baixar_soulja.command`
+  downloads it on a Mac.
+- `lines[].audio` is a narration file or, with `start`/`dur`/`quote`, a cut from a video.
+- `lines[].shots` are the cuts; every option is described at the top of `make_story.py`.
