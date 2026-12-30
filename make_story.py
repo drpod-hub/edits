@@ -234,7 +234,7 @@ def transition(im, su, left, kind_in, kind_out):
         if kind in ("left", "right", "up", "down"):
             sign = {"left": -1, "up": -1, "right": 1, "down": 1}[kind] * (1 if out else -1)
             vert = kind in ("up", "down")
-            im = smear(whip(im, sign * q * .75, vert), q, vert)
+            im = smear(whip(im, sign * q * .75, vert), min(1, 2.2 * q ** .5) if q > .02 else 0, vert)   # stays blurred while it moves
         elif kind == "zoom":
             im = zoom_blur(im, 1 + q * (.9 if out else .55), q * .35)
         elif kind == "spin":
@@ -306,7 +306,7 @@ def chunks(words, dur):
 def plain_text(cv, line, shot, u):
     ph = [w for t, w in line["words"] if t <= u + .01]
     if ph:
-        paste_c(cv, text_img(ph[-1], lyric_font(58), YELLOW, 7, 6), W / 2, CAP_Y + 70)
+        paste_c(cv, text_img(ph[-1], lyric_font(58), YELLOW, 7, 6), W / 2, CAP_Y)
     for i, s in enumerate(shot.get("top", [])):
         paste_c(cv, text_img(s, fit(head_font, s, 92, W - 130), WHITE, 8, 7), W / 2, TOP_Y - 15 + i * 98)
 
