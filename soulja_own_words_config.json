@@ -1,0 +1,327 @@
+{
+ "output": "output/soulja_own_words.mp4",
+ "plain": true,
+ "voice_af": "highpass=f=110,afftdn=nr=12:nf=-34,lowpass=f=9500",
+ "bed": {
+  "audio": "assets/clips/01_clipe_crank_that.m4a",
+  "start": 27.0,
+  "bar": 3.4286,
+  "gain": 0.1
+ },
+ "src": {
+  "mv": {
+   "file": "assets/clips/01_clipe_crank_that.mp4",
+   "crop": "1436:1080:242:0"
+  },
+  "bc": {
+   "file": "assets/clips/02_entrevista_breakfast_club.mp4",
+   "crop": "1920:1000:0:0"
+  },
+  "vma": {
+   "file": "assets/clips/03_ao_vivo_vma_2007.mp4",
+   "crop": "1380:1030:30:30"
+  },
+  "fl": {
+   "file": "assets/clips/04_mostrando_fl_studio.mp4",
+   "crop": "320:180:0:0"
+  },
+  "dance": {
+   "file": "assets/clips/06_danca.mp4",
+   "crop": "640:480:0:0"
+  }
+ },
+ "lines": [
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 139.02,
+   "dur": 2.78,
+   "gap": 0.05,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "I did Crank That, right?"
+    ],
+    [
+     1.06,
+     "on this program"
+    ],
+    [
+     1.86,
+     "called Fruity Loops"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1,
+      1
+     ],
+     "top": [
+      "HE MADE A #1 HIT",
+      "ON A FREE TRIAL"
+     ],
+     "src": "fl",
+     "t": 139.02,
+     "x": 0.45,
+     "aspect": 1.0
+    },
+    {
+     "at": 1.28,
+     "src": "fl",
+     "t": 197.7,
+     "x": 0.55,
+     "aspect": 1.0,
+     "bright": 1.25,
+     "top": [
+      "HE MADE A #1 HIT",
+      "ON A FREE TRIAL"
+     ]
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 141.98,
+   "dur": 1.68,
+   "gap": 0.06,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "probably took me"
+    ],
+    [
+     0.57,
+     "like ten minutes to make it"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1.12,
+      1.12
+     ],
+     "src": "fl",
+     "t": 141.98,
+     "x": 0.45,
+     "aspect": 1.0
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 148.62,
+   "dur": 6.4,
+   "gap": 0.04,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "so they was like, “man,"
+    ],
+    [
+     1.21,
+     "he used this simple demo”"
+    ],
+    [
+     3.0,
+     "I had the demo version"
+    ],
+    [
+     3.98,
+     "I didn't even buy the program"
+    ],
+    [
+     5.26,
+     "I downloaded the demo version"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1,
+      1
+     ],
+     "src": "fl",
+     "t": 148.62,
+     "x": 0.45,
+     "aspect": 1.0
+    },
+    {
+     "at": 3.0,
+     "zoom": [
+      1.14,
+      1.14
+     ],
+     "src": "fl",
+     "t": 151.62,
+     "x": 0.45,
+     "aspect": 1.0
+    },
+    {
+     "at": 5.26,
+     "src": "mv",
+     "t": 151.05,
+     "dur": 0.9,
+     "x": 0.4
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 155.24,
+   "dur": 4.36,
+   "gap": 0.04,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "and he used this demo version"
+    ],
+    [
+     1.5,
+     "to make this song"
+    ],
+    [
+     2.76,
+     "that went number one"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1,
+      1
+     ],
+     "src": "fl",
+     "t": 155.24,
+     "x": 0.45,
+     "aspect": 1.0
+    },
+    {
+     "at": 1.5,
+     "src": "mv",
+     "t": 85.5,
+     "x": 0.5
+    },
+    {
+     "at": 2.71,
+     "src": "fl",
+     "t": 285.45,
+     "x": 0.5,
+     "aspect": 1.0,
+     "bright": 1.6
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 159.92,
+   "dur": 2.74,
+   "gap": 0.1,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "and made all this money"
+    ],
+    [
+     1.33,
+     "“he's so lucky”"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "src": "vma",
+     "t": 7.0,
+     "x": 0.52
+    },
+    {
+     "at": 1.33,
+     "zoom": [
+      1.08,
+      1.08
+     ],
+     "src": "fl",
+     "t": 161.25,
+     "x": 0.45,
+     "aspect": 1.0
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 163.02,
+   "dur": 2.72,
+   "gap": 0.04,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "so you know,"
+    ],
+    [
+     0.83,
+     "I took some of this money"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1,
+      1
+     ],
+     "src": "fl",
+     "t": 163.02,
+     "x": 0.45,
+     "aspect": 1.0
+    }
+   ]
+  },
+  {
+   "audio": "assets/clips/04_mostrando_fl_studio.m4a",
+   "start": 166.26,
+   "dur": 2.99,
+   "gap": 0.35,
+   "quote": true,
+   "words": [
+    [
+     0.0,
+     "and I bought me some equipment"
+    ],
+    [
+     2.09,
+     "like a piano"
+    ]
+   ],
+   "shots": [
+    {
+     "at": 0.0,
+     "zoom": [
+      1.12,
+      1.12
+     ],
+     "src": "fl",
+     "t": 166.26,
+     "x": 0.45,
+     "aspect": 1.0
+    },
+    {
+     "at": 1.04,
+     "src": "fl",
+     "t": 425.0,
+     "x": 0.55,
+     "aspect": 1.0,
+     "bright": 1.15
+    }
+   ]
+  }
+ ]
+}

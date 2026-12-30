@@ -16,7 +16,9 @@ times for the yellow captions and the shots that play over it. A shot:
   timer       [from, to] minutes counted up on a clock    weeks  seconds at which week cards land
   mark        hand-drawn circle: {"at": s, "path": [[time, x, y], ...], "r": [w, h]}
   sfx         recorded sounds placed by hand, see sfx()
-The camera also sways, and bumps on the kick drum of the bed.
+Config "plain": true is the restrained cut: hard cuts, still camera, no grain, and each
+"words" entry is a whole caption phrase that simply appears.
+Otherwise the camera also sways, and bumps on the kick drum of the bed.
 """
 import json
 import math
@@ -48,6 +50,7 @@ class Shot:
             sys.exit(f"missing footage: {src['file']}")
         cw, ch = map(int, src["crop"].split(":")[:2])
         self.s, self.dur, self.n = s, dur, 0
+        self.plain = cfg.get("plain")
         self.asp = s.get("aspect", W / H)
         self.bw, self.bh = (W, H) if "aspect" not in s else (W, int(W / self.asp))
         self.w, self.h = (int(v * OVER) // 2 * 2 for v in (self.bw, self.bh))
@@ -98,7 +101,7 @@ class Shot:
             cv = ImageEnhance.Brightness(bg).enhance(.45).convert("RGBA")
             cv.paste(pic, (0, 900 - self.bh // 2))
             d = ImageDraw.Draw(cv)
-            for y in (900 - self.bh // 2 - 5, 900 + self.bh // 2 - 5):
+            for y in () if self.plain else (900 - self.bh // 2 - 5, 900 + self.bh // 2 - 5):
                 d.rectangle((0, y, W, y + 9), fill=WHITE)
         if "mark" in self.s:
             draw_mark(cv, self.s["mark"], u)
@@ -264,6 +267,14 @@ def chunks(words, dur):
     return [(0 if i == 0 else c[0][0], e, [(t, w.rstrip(",")) for t, w in c]) for i, (c, e) in enumerate(zip(out, ends))]
 
 
+def plain_text(cv, line, shot, u):
+    ph = [w for t, w in line["words"] if t <= u + .01]
+    if ph:
+        paste_c(cv, text_img(ph[-1], lyric_font(68), YELLOW, 7, 6), W / 2, CAP_Y - 100)
+    for i, s in enumerate(shot.get("top", [])):
+        paste_c(cv, text_img(s, fit(head_font, s, 92, W - 130), WHITE, 8, 7), W / 2, TOP_Y - 15 + i * 98)
+
+
 def overlay_text(cv, line, shot, u, su, beat):
     for a, b, ws in line["chs"]:
         if not a <= u < b:
@@ -323,9 +334,9 @@ def hook_words(cv, shot, su):
 
 
 # ---- audio ------------------------------------------------------------------
-def pcm(path, ss=0, dur=None):
+def pcm(path, ss=0, dur=None, af="anull"):
     cmd = ["ffmpeg", "-nostdin", "-v", "error", "-ss", str(ss)] + (["-t", str(dur)] if dur else [])
-    raw = subprocess.run(cmd + ["-i", path, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+    raw = subprocess.run(cmd + ["-i", path, "-af", af, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
     return np.frombuffer(raw, np.float32).copy()
 
 
@@ -417,7 +428,7 @@ def main():
     cfg = json.load(open(args[0] if args else os.path.join(ROOT, "soulja_story_config.json")))
     t, lines, plan = 0.0, cfg["lines"], []
     for ln in lines:
-        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"))
+        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), cfg.get("voice_af", "anull"))
         ln["len"] = len(ln["pcm"]) / SR + ln["gap"]
         ln["t0"] = t
         ln["chs"] = chunks(ln["words"], ln["len"])
@@ -450,7 +461,7 @@ def main():
     os.makedirs(os.path.dirname(out), exist_ok=True)
     wav = f"{tmp}/a.wav"
     for ln in lines:
-        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"))
+        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"), cfg.get("voice_af", "anull"))
     build_audio(cfg, lines, total, wav)
     with open(f"{tmp}/list.txt", "w") as f:
         f.writelines(f"file '{j[-1]}'\n" for j in jobs)
@@ -476,6 +487,10 @@ def render_shot(job):
         u, su, bt = n / FPS - ln["t0"], n / FPS - a, float(beats[n])
         cv = shot.frame(su, bt)
         hook_words(cv, s, su)
+        if cfg.get("plain"):
+            plain_text(cv, ln, s, u)
+            enc.stdin.write(cv.convert("RGB").tobytes()) if part else n in show and thumbs.append(cv.convert("RGB").resize((180, 320)))
+            continue
         im = live_camera(cv.convert("RGB"), n / FPS, su, bt, hit)
         im = transition(im, su, b - n / FPS, kin, kout)
         cv = im.convert("RGBA")

@@ -61,3 +61,6 @@ VHS look, pop-up pictures. `--sheet out.jpg` previews three frames of every shot
   downloads it on a Mac.
 - `lines[].audio` is a narration file or, with `start`/`dur`/`quote`, a cut from a video.
 - `lines[].shots` are the cuts; every option is described at the top of `make_story.py`.
+
+`python3 make_story.py soulja_own_words_config.json` is the version without a narrator:
+Soulja Boy tells the story himself, cut plainly (`"plain": true`).
