@@ -270,7 +270,7 @@ def chunks(words, dur):
 def plain_text(cv, line, shot, u):
     ph = [w for t, w in line["words"] if t <= u + .01]
     if ph:
-        paste_c(cv, text_img(ph[-1], lyric_font(68), YELLOW, 7, 6), W / 2, CAP_Y - 100)
+        paste_c(cv, text_img(ph[-1], lyric_font(58), YELLOW, 7, 6), W / 2, CAP_Y - 100)
     for i, s in enumerate(shot.get("top", [])):
         paste_c(cv, text_img(s, fit(head_font, s, 92, W - 130), WHITE, 8, 7), W / 2, TOP_Y - 15 + i * 98)
 
