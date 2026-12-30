@@ -12,13 +12,21 @@ times for the yellow captions and the shots that play over it. A shot:
               copy of itself instead of being blown up to full screen (default: full screen)
   zoom        [from, to] slow push   still  freeze the first frame
   fx          "vhs" | "fried"        hook/top  big red / white text   pip  pop-up picture
+  in          how the cut arrives: "left" "right" "up" "down" (whip pan) "zoom" "spin" "flash"
+  cutout      transparent PNG that bounces in over a spinning sunburst instead of footage
+  timer       [from, to] minutes counted up on a clock    weeks  seconds at which week cards land
+  mark        hand-drawn circle: {"at": s, "path": [[time, x, y], ...], "r": [w, h]}
+The camera also sways, and bumps on the kick drum of the bed.
 """
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import wave
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
@@ -73,7 +81,7 @@ class Shot:
         cx, cy = self.w / 2, self.h / 2
         return im.resize((self.bw, self.bh), Image.BICUBIC, box=(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2))
 
-    def frame(self, u):
+    def frame(self, u, beat):
         pic, fx = self.picture(), self.s.get("fx")
         if "bright" in self.s:
             pic = ImageEnhance.Brightness(pic).enhance(self.s["bright"])
@@ -84,9 +92,19 @@ class Shot:
         if self.bh == H:
             cv = pic.convert("RGBA")
         else:
-            bg = pic.resize((64, 114)).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BICUBIC)
+            z = 1 + .25 * clamp01(self.n / FPS / self.dur)
+            m = .5 - .5 / z
+            bg = pic.resize((64, 114), box=(pic.width * m, pic.height * m, pic.width * (1 - m), pic.height * (1 - m))).filter(ImageFilter.GaussianBlur(3)).resize((W, H), Image.BICUBIC)
             cv = ImageEnhance.Brightness(bg).enhance(.45).convert("RGBA")
             cv.paste(pic, (0, 900 - self.bh // 2))
+            d = ImageDraw.Draw(cv)
+            for y in (900 - self.bh // 2 - 5, 900 + self.bh // 2 - 5):
+                d.rectangle((0, y, W, y + 9), fill=WHITE)
+        if "mark" in self.s:
+            draw_mark(cv, self.s["mark"], u)
+        return cv
+
+    def popup(self, cv, u, beat):
         if self.pip:
             p = self.s["pip"]
             img = self.pip.picture().resize((400, 400), Image.LANCZOS)
@@ -94,10 +112,9 @@ class Shot:
             if t >= 0:
                 card = Image.new("RGBA", (424, 424), WHITE)
                 card.paste(img, (12, 12))
-                card = card.rotate(p.get("angle", 0), expand=True, resample=Image.BICUBIC)
+                card = card.rotate(p.get("angle", 0) + 5 * math.sin(t * 5) + 40 * (1 - ease_out(t / .3)), expand=True, resample=Image.BICUBIC)
                 k = clamp01(t / .25)
-                paste_c(cv, card, W + 260 - (W + 260 - p.get("cx", 780)) * ease_out_back(k), p["cy"])
-        return cv
+                paste_c(cv, card, W + 260 - (W + 260 - p.get("cx", 780)) * ease_out_back(k), p["cy"] + 12 * math.sin(t * 4), 1 + .06 * beat)
 
     def close(self):
         self.p.stdout.close()
@@ -129,8 +146,145 @@ def vhs(im, n):
 GRAIN = [np.random.default_rng(i).normal(0, 5, (H // 2, W // 2)).astype(np.int8).repeat(2, 0).repeat(2, 1)[..., None] for i in range(5)]
 
 
+# ---- motion -----------------------------------------------------------------
+T_IN, T_OUT = .2, .1
+
+
+def ease_out(p, k=4):
+    return 1 - (1 - clamp01(p)) ** k
+
+
+def smear(im, amount, vertical=False):
+    """Cheap directional motion blur: squash along one axis and stretch back."""
+    k = 1 + amount * 26
+    if k < 1.3:
+        return im
+    sm = (im.width, max(8, int(H / k))) if vertical else (max(8, int(W / k)), im.height)
+    return im.resize(sm, Image.BOX).resize(im.size, Image.BICUBIC)
+
+
+def whip(im, off, vertical=False):
+    """Slide by off (in screens); mirrored copies fill what would be empty."""
+    a = np.asarray(im)
+    ax = 0 if vertical else 1
+    n = a.shape[ax]
+    idx = (np.arange(n) - int(off * n)) % (2 * n)
+    return Image.fromarray(np.take(a, np.where(idx < n, idx, 2 * n - 1 - idx), axis=ax))
+
+
+def camera(im, zoom, rot, dx, dy):
+    c, s = math.cos(math.radians(rot)) / zoom, math.sin(math.radians(rot)) / zoom
+    cx, cy = W / 2, H / 2
+    return im.transform((W, H), Image.AFFINE,
+                        (c, s, cx - c * (cx + dx) - s * (cy + dy), -s, c, cy + s * (cx + dx) - c * (cy + dy)), Image.BICUBIC)
+
+
+def zoom_blur(im, z, amount):
+    out = im
+    for i in range(1, 4):
+        out = Image.blend(out, camera(im, 1 + amount * i / 3, 0, 0, 0), 1 / (i + 1))
+    return camera(out, z, 0, 0, 0)
+
+
+def transition(im, su, left, kind_in, kind_out):
+    """Move the picture in after a cut and off before the next one, with matching blur."""
+    for kind, p, out in ((kind_in, su / T_IN, False), (kind_out, 1 - left / T_OUT, True)):
+        if kind is None or (p >= 1 and not out) or (p <= 0 and out):
+            continue
+        q = clamp01(p) ** 2 if out else 1 - ease_out(p, 3)            # 0 at rest, 1 at the cut
+        if kind in ("left", "right", "up", "down"):
+            sign = {"left": -1, "up": -1, "right": 1, "down": 1}[kind] * (1 if out else -1)
+            vert = kind in ("up", "down")
+            im = smear(whip(im, sign * q * .75, vert), q, vert)
+        elif kind == "zoom":
+            im = zoom_blur(im, 1 + q * (.9 if out else .55), q * .35)
+        elif kind == "spin":
+            im = smear(camera(im, 1 + q * .9, q * (28 if out else -28), 0, 0), q * .5)
+        elif kind == "flash" and not out:
+            im = Image.blend(zoom_blur(im, 1 + q * .3, q * .15), Image.new("RGB", (W, H), WHITE), q * .85)
+    return im
+
+
+def live_camera(im, u, su, beat, hit):
+    """Never quite still: slow sway, a bump on each kick, a shake when something lands."""
+    shake = 26 * math.exp(-max(0, su - hit) * 11) if hit is not None and su >= hit else 0
+    return camera(im, 1.045 + .035 * beat, .7 * math.sin(u * 2.1) + shake * .05 * math.sin(su * 71),
+                  8 * math.sin(u * 1.7) + shake * math.sin(su * 83), 8 * math.cos(u * 1.3) + shake * math.cos(su * 67))
+
+
+_burst = []
+
+
+def cutout_scene(path, su, dur, beat):
+    if not _burst:
+        n = 2300
+        y, x = np.mgrid[0:n, 0:n].astype(np.float32) - n / 2
+        ray = (np.sin(np.arctan2(y, x) * 14) > 0)[..., None]
+        glow = np.clip(1.25 - np.hypot(x, y) / 1300, .35, 1)[..., None]
+        _burst.append(Image.fromarray((np.where(ray, [255, 205, 24], [240, 96, 16]) * glow).astype(np.uint8)))
+        c = Image.open(path).convert("RGBA")
+        c = c.resize((1290, int(c.height * 1290 / c.width)), Image.LANCZOS)
+        rgb = c.convert("RGB")
+        rgb = ImageEnhance.Contrast(ImageEnhance.Color(rgb).enhance(1.7)).enhance(1.2).filter(ImageFilter.UnsharpMask(3, 160, 2))
+        rgb.putalpha(c.getchannel("A"))
+        pad = Image.new("RGBA", (c.width + 80, c.height + 340), (0, 0, 0, 0))      # room to bounce without showing the hem
+        pad.paste(rgb, (40, 40))
+        m = pad.getchannel("A")
+        ring = m.resize((m.width // 4, m.height // 4)).filter(ImageFilter.MaxFilter(7)).resize(m.size, Image.BICUBIC)
+        base = Image.new("RGBA", pad.size, WHITE)
+        base.putalpha(ring)
+        base.alpha_composite(pad)
+        _burst.append(base.crop((0, 0, base.width, c.height + 36)))
+    bg = _burst[0].rotate(su * 40, resample=Image.BILINEAR)
+    l = (bg.width - W) // 2
+    cv = bg.crop((l, (bg.height - H) // 2, l + W, (bg.height + H) // 2)).convert("RGBA")
+    return cv, _burst[1]
+
+
+def paste_cutout(cv, cut, su, dur, beat):
+    k = ease_out_back(clamp01((su + .13) / .32))                       # already on screen in the first frame
+    z = (1.0 + .1 * su / dur + .03 * beat)
+    img = cut.resize((int(cut.width * z), int(cut.height * z)), Image.BICUBIC)
+    paste_c(cv, img, W / 2 + 10 * math.sin(su * 6), H - img.height / 2 + 10 + (1 - k) * 900)
+
+
+def clock_img(m, done):
+    im = Image.new("RGBA", (560, 210), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((4, 4, 555, 205), 36, fill=(10, 10, 12, 235), outline=RED if done else WHITE, width=9)
+    d.text((280, 106), f"{int(m):02d}:{int(m * 60) % 60:02d}", font=head_font(150), fill=RED if done else WHITE, anchor="mm")
+    return im
+
+
+def week_img(n):
+    im = Image.new("RGBA", (132, 160), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((3, 3, 128, 156), 18, fill=WHITE, outline=(20, 20, 20), width=5)
+    d.rounded_rectangle((3, 3, 128, 52), 18, fill=RED)
+    d.text((66, 29), "WEEK", font=head_font(30), fill=WHITE, anchor="mm")
+    d.text((66, 104), str(n), font=head_font(80), fill=(20, 20, 20), anchor="mm")
+    return im
+
+
+def draw_mark(cv, m, su):
+    p = ease_out((su - m["at"]) / .3, 2)
+    if p <= 0:
+        return
+    t, xs, ys = zip(*m["path"])
+    cx, cy = np.interp(su, t, xs) * W, np.interp(su, t, ys) * H
+    a = np.linspace(-2.2, -2.2 + p * 2 * math.pi * 1.12, max(3, int(70 * p)))
+    g = 1 + .07 * (a + 2.2) / 6.3                                    # the pen drifts outward, like a real circle
+    pts = list(zip(cx + np.cos(a) * m["r"][0] * g, cy + np.sin(a) * m["r"][1] * g))
+    d = ImageDraw.Draw(cv)
+    for w, c in ((26, (20, 0, 0, 255)), (16, (*RED, 255))):
+        d.line(pts, fill=c, width=w, joint="curve")
+        for q in (pts[0], pts[-1]):
+            d.ellipse((q[0] - w / 2, q[1] - w / 2, q[0] + w / 2, q[1] + w / 2), fill=c)
+
+
 # ---- text -------------------------------------------------------------------
 def chunks(words, dur):
+    """1-3 word captions as (start, end, [(time, word), ...])."""
     out, cur = [], []
     for t, w in words:
         if cur and (len(cur) == 3 or len(" ".join(x for _, x in cur) + w) > 16):
@@ -143,30 +297,77 @@ def chunks(words, dur):
     if cur:
         out.append(cur)
     ends = [c[0][0] for c in out[1:]] + [dur]
-    return [(0 if i == 0 else c[0][0], e, " ".join(w for _, w in c).rstrip(",")) for i, (c, e) in enumerate(zip(out, ends))]
+    return [(0 if i == 0 else c[0][0], e, [(t, w.rstrip(",")) for t, w in c]) for i, (c, e) in enumerate(zip(out, ends))]
 
 
-def overlay_text(cv, line, shot, u, su):
-    for a, b, s in line["chs"]:
-        if a <= u < b:
-            f = fit(lyric_font, s, 108, W - 140)
-            k = .86 + .14 * ease_out_back(clamp01((u - a) / .12))
-            paste_c(cv, text_img(s, f, WHITE if line.get("quote") else YELLOW, 9, 8), W / 2, CAP_Y, k)
-    for i, s in enumerate(shot.get("top", [])):
-        k = ease_out_back(clamp01((su + .03) / .16))
-        paste_c(cv, text_img(s, fit(head_font, s, 112, W - 130), WHITE, 9, 9), W / 2, TOP_Y + i * 118, max(.05, k))
-    for i, s in enumerate(shot.get("hook", [])):
-        k = 1 + .5 * (1 - clamp01(su / .12)) ** 2
-        paste_c(cv, hook_img(s), W / 2, 1010 + i * 150, k)
+def overlay_text(cv, line, shot, u, su, beat):
+    for a, b, ws in line["chs"]:
+        if not a <= u < b:
+            continue
+        s = " ".join(w for _, w in ws)
+        f = fit(lyric_font, s, 112, W - 230)
+        sp = f.getlength(" ") * 1.5
+        x = W / 2 - (sum(f.getlength(w) for _, w in ws) + sp * (len(ws) - 1)) / 2
+        now = max((t for t, _ in ws if t <= u + .02), default=ws[0][0])
+        for i, (t, w) in enumerate(ws):                              # each word jumps up as it is spoken
+            wd = f.getlength(w)
+            p = clamp01((u - t + .03) / .14)
+            if p > 0:
+                k = ease_out_back(p)
+                hot = t == now
+                img = text_img(w, f, (WHITE if line.get("quote") else YELLOW), 9, 8)
+                if p < 1:
+                    img = img.rotate((1 - p) * (9 if i % 2 else -9), expand=True, resample=Image.BICUBIC)
+                paste_c(cv, img, x + wd / 2, CAP_Y + (1 - k) * 70, .55 + .45 * k + (.06 * p if hot else 0))
+            x += wd + sp
+    for i, s in enumerate(shot.get("top", [])):                      # letters drop in one after another
+        f = fit(head_font, s, 112, W - 130)
+        x = W / 2 - f.getlength(s) / 2
+        for j, ch in enumerate(s):
+            wd = f.getlength(s[:j + 1]) - f.getlength(s[:j])
+            p = clamp01((su - .04 - j * .018) / .16)
+            if ch != " " and p > 0:
+                paste_c(cv, text_img(ch, f, WHITE, 9, 9), x + f.getlength(s[:j]) + wd / 2,
+                        TOP_Y + i * 118 - (1 - ease_out_back(p)) * 150 + 7 * math.sin(su * 7 + j * .6), 1 + .05 * beat)
+    if "timer" in shot:
+        t0, t1 = shot["timer"]
+        d = .95
+        p = ease_out(su / d, 2)
+        done = su >= d
+        k = ease_out_back(clamp01(su / .18)) + (.22 * math.exp(-(su - d) * 9) if done else 0)
+        paste_c(cv, clock_img(t0 + (t1 - t0) * (1 if done else p), done), W / 2, TOP_Y + 20, max(.05, k))
+    for i, t in enumerate(shot.get("weeks", [])):
+        p = clamp01((su - t) / .14)
+        if p > 0:
+            c = week_img(i + 1).rotate((-6, 5, -3, 6, -5, 3, -6)[i % 7], expand=True, resample=Image.BICUBIC)
+            paste_c(cv, c, 126 + i * 138, 250 + (i % 2) * 26 + 6 * math.sin(su * 8 + i), 2.2 - 1.2 * ease_out(p, 3), p)
+
+
+def hook_words(cv, shot, su, beat):
+    """The hook slams in word by word and keeps rattling."""
+    n = 0
+    for i, row in enumerate(shot.get("hook", [])):
+        ws = row.split()
+        f = fit(head_font, row, 190, W - 210)
+        x = W / 2 - f.getlength(row) / 2
+        for w in ws:
+            wd, t = f.getlength(w), .1 + n * .11
+            p = clamp01((su - t) / .12)
+            if p > 0:
+                j = 2.5 * math.sin(su * 47 + n * 2)
+                img = hook_img(w, f.size).rotate(j * .5, expand=True, resample=Image.BICUBIC)
+                paste_c(cv, img, x + wd / 2 + j, 330 + i * 225 - j, (2.6 - 1.6 * ease_out(p, 3)) * (1 + .04 * beat), min(1, p * 2))
+            x += wd + f.getlength(" ")
+            n += 1
 
 
 _hooks = {}
 
 
-def hook_img(s):
+def hook_img(s, size):
     """Heavy caps, red gradient fill, white outline, dark shadow."""
-    if s not in _hooks:
-        f = fit(head_font, s, 150, W - 120)
+    if (s, size) not in _hooks:
+        f = head_font(size)
         l, t, r, b = f.getbbox(s, stroke_width=12)
         im = Image.new("RGBA", (r - l + 80, b - t + 80), (0, 0, 0, 0))
         o = (40 - l, 40 - t)
@@ -180,8 +381,8 @@ def hook_img(s):
         g = np.linspace(0, 1, im.height)[:, None, None]
         grad = (np.array([255, 48, 40]) * (1 - g) + np.array([140, 0, 8]) * g).repeat(im.width, 1).astype(np.uint8)
         im.paste(Image.fromarray(grad).convert("RGBA"), (0, 0), core)
-        _hooks[s] = im
-    return _hooks[s]
+        _hooks[s, size] = im
+    return _hooks[s, size]
 
 
 # ---- audio ------------------------------------------------------------------
@@ -207,8 +408,38 @@ def sfx(kind):
     if kind == "thud":
         t = np.arange(int(.4 * SR)) / SR
         return .75 * np.sin(2 * np.pi * (48 * t + 2 * (1 - np.exp(-t * 30)))) * np.exp(-t * 11) + .12 * rng.normal(0, 1, len(t)) * np.exp(-t * 70)
+    if kind == "tick":
+        t = np.arange(int(.03 * SR)) / SR
+        return .2 * np.sin(2 * np.pi * 2100 * t) * np.exp(-t * 150)
+    if kind == "pop":
+        t = np.arange(int(.09 * SR)) / SR
+        return .3 * np.sin(2 * np.pi * (300 * t + 2600 * t * t)) * np.exp(-t * 38)
+    if kind == "ding":
+        t = np.arange(int(.7 * SR)) / SR
+        return .16 * (np.sin(2 * np.pi * 1320 * t) + .6 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 6)
     n = int(.24 * SR)
     return .3 * np.convolve(rng.normal(0, 1, n), np.ones(12) / 12, "same") * np.hanning(n)
+
+
+def make_bed(cfg, n):
+    b = cfg["bed"]
+    loop = bar_loop(resolve(b["audio"]), b["start"], b["bar"])
+    bed = np.tile(loop, n // len(loop) + 1)[:n]
+    return bed / np.abs(bed).max()
+
+
+def kicks(bed):
+    """0..1 per frame: jumps to 1 on each low-end hit and decays."""
+    k = int(SR / 120)
+    low = np.convolve(np.convolve(bed, np.ones(k) / k, "same"), np.ones(k) / k, "same")
+    h = SR // FPS
+    e = np.sqrt((low[:len(low) // h * h].reshape(-1, h) ** 2).mean(1))
+    on = np.maximum(0, np.diff(e, prepend=e[0]))
+    out, v = np.zeros(len(e) + 5), 0.0
+    for i in range(len(e)):
+        v = max(v * .78, min(1.0, on[i] / (np.percentile(on, 97) + 1e-9)) if on[i] > np.percentile(on, 88) else 0)
+        out[i] = v
+    return out
 
 
 def build_audio(cfg, lines, total, path):
@@ -219,10 +450,7 @@ def build_audio(cfg, lines, total, path):
         x = x[:len(mix) - i]
         mix[i:i + len(x)] += (x * g).astype(np.float32)
 
-    b = cfg["bed"]
-    loop = bar_loop(resolve(b["audio"]), b["start"], b["bar"])
-    bed = np.tile(loop, len(mix) // len(loop) + 1)[:len(mix)]
-    bed = bed / np.abs(bed).max() * b["gain"]
+    bed = make_bed(cfg, len(mix)) * cfg["bed"]["gain"]
     for ln in lines:
         if "duck" in ln:
             i, j = int(ln["t0"] * SR), int((ln["t0"] + ln["len"]) * SR)
@@ -239,10 +467,20 @@ def build_audio(cfg, lines, total, path):
         add(v / (np.sqrt((v ** 2).mean()) + 1e-9) * .16, ln["t0"])
         for s in ln["shots"]:
             t = ln["t0"] + s["at"]
-            if s.get("top") or s.get("hook"):
-                add(sfx("thud"), t, .8)
-            elif t > .2:
-                add(sfx("whoosh"), t - .1, .45)
+            if t > .2:
+                add(sfx("whoosh"), t - .12, .7)
+            if s.get("top") or "timer" in s or s.get("in") in ("zoom", "flash"):
+                add(sfx("thud"), t, .7)
+            for i in range(len(" ".join(s.get("hook", [])).split())):
+                add(sfx("thud"), t + .13 + i * .11, .6)
+            if "timer" in s:
+                for i in range(10):
+                    add(sfx("tick"), t + .95 * (1 - math.sqrt(1 - i / 10)))
+                add(sfx("ding"), t + .95)
+            for w in s.get("weeks", []):
+                add(sfx("pop"), t + w + .03)
+            if "mark" in s:
+                add(sfx("whoosh"), t + s["mark"]["at"], .6)
             if "pip" in s:
                 add(sfx("whoosh"), t + s["pip"]["at"] - .05, .8)
     mix = np.tanh(mix * 1.15)
@@ -271,45 +509,82 @@ def main():
         t += ln["len"]
     total = t
 
-    def frames():
-        for a, b, ln, s in plan:
-            shot = Shot(cfg, s, b - a)
-            for n in range(math.ceil(a * FPS - 1e-6), math.ceil(b * FPS - 1e-6)):
-                u = n / FPS
-                cv = shot.frame(u - a)
-                overlay_text(cv, ln, s, u - ln["t0"], u - a)
-                rgb = np.asarray(cv.convert("RGB")).astype(np.int16) + GRAIN[n % 5]
-                yield n, u - a, b - a, np.clip(rgb, 0, 255).astype(np.uint8)
-            shot.close()
-
+    n_all = int(total * SR)
+    beats = kicks(make_bed(cfg, n_all))
+    for ln in lines:
+        del ln["pcm"]
+    jobs = []
+    tmp = tempfile.mkdtemp()
+    for i, (a, b, ln, s) in enumerate(plan):
+        nxt = plan[i + 1][3].get("in", "zoom") if i + 1 < len(plan) else None
+        jobs.append((cfg, i, a, b, ln, s, s.get("in", "zoom") if i else None, nxt, beats, None if sheet else f"{tmp}/{i:02d}.mp4"))
+    with Pool(min(4, os.cpu_count() or 1)) as pool:
+        thumbs = pool.map(render_shot, jobs, chunksize=1)
     if sheet:
-        ims, last = [], -1
-        for n, su, d, f in frames():
-            k = int(su / d * 3)
-            if su < 1 / FPS or k != last:
-                ims.append(Image.fromarray(f).resize((216, 384)))
-            last = k
-        c = 12
-        o = Image.new("RGB", (216 * c, 384 * math.ceil(len(ims) / c)))
+        ims = [t for ts in thumbs for t in ts]
+        c = 14
+        o = Image.new("RGB", (180 * c, 320 * math.ceil(len(ims) / c)))
         for i, im in enumerate(ims):
-            o.paste(im, (i % c * 216, i // c * 384))
+            o.paste(im, (i % c * 180, i // c * 320))
         o.save(sheet)
+        shutil.rmtree(tmp)
         return
     out = os.path.join(ROOT, cfg["output"])
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    wav = out[:-4] + ".wav"
+    wav = f"{tmp}/a.wav"
+    for ln in lines:
+        ln["pcm"] = pcm(resolve(ln["audio"]), ln.get("start", 0), ln.get("dur"))
     build_audio(cfg, lines, total, wav)
-    enc = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                            "-r", str(FPS), "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "21", "-maxrate", "14M", "-bufsize", "28M", "-preset", "veryfast",
-                            "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-c:a", "aac",
-                            "-b:a", "192k", "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    for _, _, _, f in frames():
-        enc.stdin.write(f.tobytes())
-    enc.stdin.close()
-    if enc.wait():
-        sys.exit("encode failed")
-    os.remove(wav)
+    with open(f"{tmp}/list.txt", "w") as f:
+        f.writelines(f"file '{j[-1]}'\n" for j in jobs)
+    subprocess.run(["ffmpeg", "-nostdin", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", f"{tmp}/list.txt", "-i", wav,
+                    "-c:v", "libx264", "-crf", "21", "-maxrate", "16M", "-bufsize", "32M", "-preset", "veryfast", "-pix_fmt", "yuv420p",
+                    "-af", "loudnorm=I=-14:TP=-1.5", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest",
+                    "-movflags", "+faststart", out], check=True)
+    shutil.rmtree(tmp)
     print(f"Done {total:.1f}s, {len(plan)} shots ->", out)
+
+
+def render_shot(job):
+    """One shot to a near-lossless part (or thumbnails when previewing)."""
+    cfg, idx, a, b, ln, s, kin, kout, beats, part = job
+    cut = resolve(s.get("cutout"))
+    shot = None if cut else Shot(cfg, s, b - a)
+    hit = .02 if s.get("top") or "timer" in s or kin in ("flash", "zoom") else None
+    if s.get("hook"):
+        hit = .12
+    enc = part and subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+                                     "-i", "-", "-c:v", "libx264", "-qp", "12", "-preset", "ultrafast", "-pix_fmt", "yuv420p", part],
+                                    stdin=subprocess.PIPE)
+    thumbs, first, last = [], math.ceil(a * FPS - 1e-6), math.ceil(b * FPS - 1e-6)
+    show = {first, first + 2, (first + last) // 2, last - 5, last - 1}
+    for n in range(first, last):
+        u, su, bt = n / FPS - ln["t0"], n / FPS - a, float(beats[n])
+        if cut:
+            cv, art = cutout_scene(cut, su, b - a, bt)
+            hook_words(cv, s, su, bt)
+            paste_cutout(cv, art, su, b - a, bt)
+        else:
+            cv = shot.frame(su, bt)
+            hook_words(cv, s, su, bt)
+        im = live_camera(cv.convert("RGB"), n / FPS, su, bt, hit)
+        im = transition(im, su, b - n / FPS, kin, kout)
+        cv = im.convert("RGBA")
+        if shot:
+            shot.popup(cv, su, bt)
+        overlay_text(cv, ln, s, u, su, bt)
+        if part:
+            f = np.asarray(cv.convert("RGB")).astype(np.int16) + GRAIN[n % 5]
+            enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
+        elif n in show:
+            thumbs.append(cv.convert("RGB").resize((180, 320)))
+    if shot:
+        shot.close()
+    if part:
+        enc.stdin.close()
+        if enc.wait():
+            raise RuntimeError(f"part {idx} failed")
+    return thumbs
 
 
 if __name__ == "__main__":
